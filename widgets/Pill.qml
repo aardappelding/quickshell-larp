@@ -1,0 +1,90 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.config
+
+Rectangle {
+    id: root
+    property string icon: ""
+    property string text: ""
+    property color iconColor: Theme.primary
+    property string tooltipText: "" // New property for hover text
+    property color textColor: Theme.onSurfaceColor
+    signal clicked()
+
+    implicitHeight: 36
+    implicitWidth: layout.implicitWidth + 24
+    radius: height / 2
+    color: Theme.surfaceContainer
+    
+    border.color: mouseArea.containsMouse ? Theme.primary : "transparent"
+    border.width: 2
+
+    RowLayout {
+        id: layout
+        anchors.centerIn: parent
+        spacing: 8
+
+        Text {
+            visible: root.icon !== ""
+            text: root.icon
+            font.family: "Symbols Nerd Font"
+            font.pointSize: 14
+            color: root.iconColor
+        }
+
+        Text {
+            visible: root.text !== ""
+            text: root.text
+            textFormat: Text.PlainText
+            font.family: "Fira Code" 
+            font.pointSize: 12
+            color: root.textColor
+        }
+    }
+
+    MouseArea {
+        id: mouseArea
+        anchors.fill: parent
+        hoverEnabled: true 
+        onClicked: root.clicked()
+        onExited: root.tipReady = false
+    }
+
+    // Themed Hover Tooltip. It has its own window, so it is not cut off by the bar.
+    property bool tipReady: false
+    Timer {
+        interval: 300 // Slight delay prevents flashing when moving mouse quickly
+        running: root.tooltipText !== "" && mouseArea.containsMouse
+        onTriggered: root.tipReady = true
+    }
+    LazyLoader {
+        active: root.visible && root.tooltipText !== "" && mouseArea.containsMouse && root.tipReady
+
+        PopupWindow {
+            anchor.item: root
+            anchor.rect.x: root.width / 2 - width / 2
+            anchor.rect.y: root.height + 8
+            implicitWidth: tipLabel.implicitWidth + 24
+            implicitHeight: tipLabel.implicitHeight + 16
+            color: "transparent"
+            visible: true
+
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.surface
+                border.color: Theme.surfaceContainer
+                border.width: 2
+                radius: 8
+                Text {
+                    id: tipLabel
+                    anchors.centerIn: parent
+                    text: root.tooltipText
+                    textFormat: Text.PlainText
+                    color: Theme.onSurfaceColor
+                    font.family: "Fira Code"
+                }
+            }
+        }
+    }
+}

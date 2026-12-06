@@ -1,0 +1,9 @@
+import QtQuick
+import qs.config
+import qs.services
+
+Pill {
+    id: pill
+    icon: ""
+    onClicked: Popups.toggle("quicksettings", pill)
+}
