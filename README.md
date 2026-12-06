@@ -3,7 +3,7 @@
 ## Install
     mv ~/.config/quickshell ~/.config/quickshell.bak     # keep your old config
     unzip quickshell-config.zip -d ~/.config/            # creates ~/.config/quickshell
-    mkdir -p ~/bg	                                 # put .jpg / .png wallpapers here
+    mkdir -p ~/bg	                                     # put .jpg / .png wallpapers here
     qs
 
 ## Void packages
@@ -39,9 +39,9 @@ Its [templates.quickshell] section must use quickshell/matugen/colors.json as in
 "Ocean" is your original scheme. Settings are saved automatically (settings.json in Quickshell's state directory).
 
 ## Layout
-    shell.qml   brings everything together, defines IPC commands
-    bar/        the top bar
-    widgets/    one file per widget
+    shell.qml   
+    bar/        
+    widgets/    
     popups/     calendar, quick settings, media player, theme switcher, settings
     services/   system polling, media, wallpapers, popup state
     config/     theme colours and saved settings
