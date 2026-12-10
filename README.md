@@ -2,14 +2,14 @@
 
 ## Install
     mv ~/.config/quickshell ~/.config/quickshell.bak     # keep your old config
-    unzip quickshell-config.zip -d ~/.config/            # creates ~/.config/quickshell
-    mkdir -p ~/bg	                                     # put .jpg / .png wallpapers here
+    git clone https://github.com/aardappelding/quickshell-larp.git ~/.config/quickshell
+    mkdir -p ~/bg                                        # put .jpg / .png wallpapers here
     qs
 
 ## Void packages
     sudo xbps-install -S awww matugen playerctl iproute2 mpv-mpris dbus NetworkManager bluez blueman \
-        brightnessctl pulseaudio-utils network-manager-applet
-playerctl is optional. Nerd Font "Symbols Nerd Font" and Fira Code are needed, as before.
+        brightnessctl pulseaudio-utils network-manager-applet python3
+`playerctl` is optional. Nerd Font "Symbols Nerd Font" and Fira Code are needed, as before.
 
 ## ~/.config/sway/config
     exec qs
@@ -23,6 +23,24 @@ playerctl is optional. Nerd Font "Symbols Nerd Font" and Fira Code are needed, a
     bindsym XF86AudioPrev exec qs ipc call mediaplayer previous
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
 Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpaper.
+
+## Google Calendar sync
+The calendar popup syncs two-way with Google Calendar (view, create, edit, and delete timed or all-day events) using a local Python virtual environment.
+
+1. Create `.venv` and install the Google API client:
+```sh
+cd ~/.config/quickshell
+python3 -m venv .venv
+.venv/bin/pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib
+```
+
+2. In [Google Cloud Console](https://console.cloud.google.com/), create a project, enable the **Google Calendar API**, create an **OAuth client ID** (**Desktop app**), and save the downloaded JSON to `~/.config/quickshell/secrets/credentials.json`. Set the OAuth consent screen publishing status to **In production** so tokens do not expire every 7 days.
+
+3. Run the initial login once to authorize your account:
+```sh
+.venv/bin/python scripts/gcal_sync.py list
+```
+The refresh token is stored outside the repo at `~/.local/state/quickshell/gcal_token.json` (`secrets/` and `.venv/` are gitignored). Events sync automatically when the popup opens and every 5 minutes.
 
 ## Media players
 MPRIS needs a D-Bus session bus. If you start sway from a TTY, use: `dbus-run-session sway`
@@ -42,8 +60,10 @@ Its [templates.quickshell] section must use quickshell/matugen/colors.json as in
     shell.qml   
     bar/        
     widgets/    
-    popups/     calendar, quick settings, media player, theme switcher, settings
-    services/   system polling, media, wallpapers, popup state
+    popups/     calendar (with Google Calendar agenda & editor), quick settings, media player, theme switcher, settings
+    services/   system polling, media, wallpapers, Google Calendar sync, popup state
     config/     theme colours and saved settings
-    scripts/    awww, matugen and network helpers
+    scripts/    awww, matugen, network, and Google Calendar sync helpers
     matugen/    Quickshell colour template
+    secrets/    local OAuth credentials.json (gitignored)
+    .venv/      Python virtual environment for gcal_sync.py (gitignored)
