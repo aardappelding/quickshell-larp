@@ -1,5 +1,13 @@
 # Quickshell config for SwayFX on Void Linux
 
+## Images
+<img width="2560" height="1600" alt="main-desktop" src="https://github.com/user-attachments/assets/6cf2bf6b-7645-4298-8ceb-3fd56f0fb22c" />
+<img width="2560" height="1600" alt="calendar" src="https://github.com/user-attachments/assets/87a4182e-d0db-4ed7-93ad-f6ee8d1fd7e0" />
+<img width="2560" height="1600" alt="media" src="https://github.com/user-attachments/assets/261452be-ae08-4725-b141-e5ca83766a58" />
+<img width="2560" height="1600" alt="theme-switcher" src="https://github.com/user-attachments/assets/9fbfff08-5744-4d5a-807a-b05681e6c0f8" />
+<img width="2560" height="1600" alt="quicksettings" src="https://github.com/user-attachments/assets/34e70d42-2941-4561-bf6d-a2215e6cc25f" />
+<img width="2560" height="1600" alt="settings" src="https://github.com/user-attachments/assets/25f70568-352b-49f1-9189-bf632a460f40" />
+
 ## Install
     mv ~/.config/quickshell ~/.config/quickshell.bak     # keep your old config
     git clone https://github.com/aardappelding/quickshell-larp.git ~/.config/quickshell
