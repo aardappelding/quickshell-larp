@@ -28,7 +28,7 @@ Every screenshot below uses a different wallpaper and theme.
 - **Settings window**: Network, Bluetooth, Audio, Bar, Wallpaper & Theme,
   Notifications, Profile picture and About.
 - **Notifications**: built-in daemon with do-not-disturb and a choice of screen position.
-- **Lock screen**: replaces swaylock; unlocks with fingerprint *or* password at the same time.
+- **Lock screen**: unlocks with fingerprint *or* password at the same time.
 - **Login screen**: greetd greeter with the same look, your wallpaper and profile picture,
   fingerprint login and a session / power menu.
 - **Reboot / power off**: confirmation in the middle of a blurred screen, usable with arrow keys and Enter.
@@ -69,7 +69,7 @@ notifications, profile, about), `qs ipc call power reboot` / `poweroff`.
 ## Lock screen
 `qs ipc call lock lock` locks the session (ext-session-lock). Fingerprint and password are checked
 side by side with the PAM files in `pam/`, so either one unlocks. Enroll a finger with
-`fprintd-enroll`. swaylock is no longer needed.
+`fprintd-enroll`.
 
 ## Login screen (greetd)
 Login screen runs on greetd inside cage:
