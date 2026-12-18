@@ -161,6 +161,16 @@ def extract_reminder_value(ev: dict) -> str:
     return str(overrides[0].get("minutes", "default"))
 
 
+def popup_minutes(ev: dict, default_minutes: list) -> list:
+    """Minutes before start at which a desktop reminder should fire."""
+    reminders = ev.get("reminders", {})
+    if reminders.get("useDefault", True):
+        return list(default_minutes)
+    return sorted(
+        {int(r["minutes"]) for r in reminders.get("overrides", []) if r.get("method") == "popup" and "minutes" in r}
+    )
+
+
 def extract_rrule(recurrence_list) -> str:
     if not recurrence_list:
         return ""
@@ -170,7 +180,7 @@ def extract_rrule(recurrence_list) -> str:
     return ""
 
 
-def serialize_event(ev: dict, master_rrules: dict | None = None) -> dict:
+def serialize_event(ev: dict, master_rrules: dict | None = None, default_minutes: list | None = None) -> dict:
     start_obj = ev.get("start", {})
     end_obj = ev.get("end", {})
     all_day = "date" in start_obj
@@ -191,6 +201,7 @@ def serialize_event(ev: dict, master_rrules: dict | None = None) -> dict:
         "allDay": all_day,
         "colorId": ev.get("colorId", ""),
         "reminder": extract_reminder_value(ev),
+        "reminders": popup_minutes(ev, default_minutes or []),
         "htmlLink": ev.get("htmlLink", ""),
     }
 
@@ -209,6 +220,7 @@ def cmd_list(service, args):
     )
 
     raw_items = []
+    default_minutes = []
     page_token = None
     while True:
         res = (
@@ -225,6 +237,9 @@ def cmd_list(service, args):
             .execute()
         )
         raw_items.extend(res.get("items", []))
+        default_minutes = sorted(
+            {int(r["minutes"]) for r in res.get("defaultReminders", []) if r.get("method") == "popup"}
+        ) or default_minutes
         page_token = res.get("nextPageToken")
         if not page_token:
             break
@@ -238,7 +253,7 @@ def cmd_list(service, args):
         except Exception:
             master_rrules[master_id] = ""
 
-    events = [serialize_event(item, master_rrules) for item in raw_items]
+    events = [serialize_event(item, master_rrules, default_minutes) for item in raw_items]
     print(json.dumps({"ok": True, "events": events}))
 
 

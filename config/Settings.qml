@@ -18,6 +18,10 @@ Singleton {
     property alias showDate: data.showDate
     property alias use24h: data.use24h
     property alias workspaceCount: data.workspaceCount
+    property alias notifEnabled: data.notifEnabled
+    property alias notifDnd: data.notifDnd
+    property alias notifPosition: data.notifPosition
+    property alias avatarVersion: data.avatarVersion
 
     FileView {
         path: Quickshell.statePath("settings.json")
@@ -42,6 +46,11 @@ Singleton {
             property bool showDate: true
             property bool use24h: true
             property int workspaceCount: 5
+            property bool notifEnabled: true
+            property bool notifDnd: false
+            property string notifPosition: "top-right"
+            // Bumped when the profile picture changes, so images reload it.
+            property int avatarVersion: 0
         }
     }
 }

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
@@ -181,6 +182,85 @@ Singleton {
             }
         }
     }
+
+    // ---- Reminder notifications ----
+    // Each event lists its popup alert times in minutes before the start
+    // (its own alerts, or the calendar's defaults). When one comes due a
+    // desktop notification is sent. Sent reminders are remembered in the
+    // state folder so restarts don't repeat them; alerts more than
+    // 15 minutes overdue (e.g. the computer was off) are skipped.
+    readonly property int lateLimitMs: 15 * 60000
+
+    function eventStart(ev): var {
+        if (ev.allDay) {
+            const p = ev.start.slice(0, 10).split("-").map(Number);
+            return new Date(p[0], p[1] - 1, p[2]);
+        }
+        return new Date(ev.start);
+    }
+
+    function reminderText(ev, start, now): string {
+        const mins = Math.round((start - now) / 60000);
+        let when;
+        if (ev.allDay) {
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const days = Math.round((start - today) / 86400000);
+            when = days <= 0 ? "Today (all day)" : days === 1 ? "Tomorrow (all day)" : Qt.formatDate(start, "dddd d MMMM") + " (all day)";
+        } else {
+            const at = Qt.formatTime(start, Settings.use24h ? "HH:mm" : "h:mm AP");
+            if (mins <= 0) when = "Now · " + at;
+            else if (mins < 60) when = "In " + mins + " min · " + at;
+            else if (mins < 1440 && start.getDate() === now.getDate()) when = "Today at " + at;
+            else if (mins < 2880) when = "Tomorrow at " + at;
+            else when = Qt.formatDate(start, "ddd d MMM") + " at " + at;
+        }
+        return when + (ev.location ? "\n" + ev.location : "");
+    }
+
+    function checkReminders(): void {
+        if (!reminderState.loaded) return;
+        const now = new Date();
+        const sent = Object.assign({}, reminderStore.sent || {});
+        let changed = false;
+
+        for (const ev of root.events) {
+            const mins = ev.reminders || [];
+            if (mins.length === 0) continue;
+            const start = root.eventStart(ev);
+            if (isNaN(start)) continue;
+            for (const m of mins) {
+                const due = start.getTime() - m * 60000;
+                const key = ev.id + "|" + m;
+                if (now.getTime() < due || sent[key]) continue;
+                sent[key] = start.getTime();
+                changed = true;
+                if (now.getTime() - due > root.lateLimitMs) continue;
+                Quickshell.execDetached(["notify-send", "-a", "Calendar", "-i", "x-office-calendar",
+                                         ev.summary || "(No title)", root.reminderText(ev, start, now)]);
+            }
+        }
+
+        // Forget reminders for events that started more than two days ago.
+        const cutoff = now.getTime() - 2 * 86400000;
+        for (const k of Object.keys(sent)) if (sent[k] < cutoff) { delete sent[k]; changed = true; }
+        if (changed) reminderStore.sent = sent;
+    }
+
+    FileView {
+        id: reminderState
+        property bool loaded: false
+        path: Quickshell.statePath("calendar-reminders.json")
+        onAdapterUpdated: writeAdapter()
+        onLoaded: { loaded = true; root.checkReminders(); }
+        onLoadFailed: { loaded = true; writeAdapter(); }
+        JsonAdapter {
+            id: reminderStore
+            property var sent: ({})
+        }
+    }
+
+    onEventsChanged: checkReminders()
+    Timer { interval: 20000; running: true; repeat: true; onTriggered: root.checkReminders() }
 
     Timer {
         interval: 300000 // Auto-sync every 5 minutes

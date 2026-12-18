@@ -63,6 +63,7 @@ PanelWindow {
         x: root.side === "right" ? parent.width - width - 20 : (parent.width - width) / 2
         width: root.popupWidth
         height: root.popupHeight
+        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         radius: root.radius
         color: Theme.surface
         border.color: Theme.surfaceContainer

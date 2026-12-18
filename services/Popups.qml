@@ -9,6 +9,8 @@ Singleton {
     property real originX: -1
     // "reboot" or "poweroff" while the power confirmation is open
     property string powerAction: ""
+    // Page shown in the settings window
+    property string settingsPage: "network"
 
     function toggle(name, from) {
         if (current === name) { current = ""; return; }
@@ -16,5 +18,13 @@ Singleton {
         current = name;
     }
     function close() { current = "" }
+    function openSettings(page) {
+        if (page) settingsPage = page;
+        current = "settings";
+    }
+    function toggleSettings(page) {
+        if (current === "settings" && (!page || page === settingsPage)) { current = ""; return; }
+        openSettings(page);
+    }
     function askPower(action) { powerAction = action; current = "power"; }
 }

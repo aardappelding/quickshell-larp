@@ -1,0 +1,6 @@
+# Lets Quickshell's quick settings switch the TLP power mode without a
+# password. Only these exact commands are allowed.
+# sudo uses the LAST matching rule, so this must sort after the "wheel" file
+# in /etc/sudoers.d (hence the "zz-" name). Install (checks the syntax first):
+#   sudo visudo -cf ~/.config/quickshell/system/tlp-quickshell.sudoers && sudo install -m 440 -o root -g root ~/.config/quickshell/system/tlp-quickshell.sudoers /etc/sudoers.d/zz-tlp-quickshell && sudo rm -f /etc/sudoers.d/tlp-quickshell
+leon ALL=(root) NOPASSWD: /usr/sbin/tlp ac, /usr/sbin/tlp bat, /usr/sbin/tlp start, /usr/bin/tlp ac, /usr/bin/tlp bat, /usr/bin/tlp start

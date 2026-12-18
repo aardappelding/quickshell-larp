@@ -7,11 +7,16 @@ Rectangle {
     signal toggled()
 
     implicitWidth: 48; implicitHeight: 26; radius: 13
-    color: checked ? Theme.primary : Theme.surfaceContainer
+    color: checked ? Theme.primary : "transparent"
+    border.width: checked ? 0 : 2
+    border.color: Theme.onSurfaceVariantColor
+    Behavior on color { ColorAnimation { duration: 150 } }
 
     Rectangle {
-        width: 20; height: 20; radius: 10; y: 3
-        x: root.checked ? 25 : 3
+        width: root.checked ? 20 : 14; height: width; radius: width / 2
+        y: (root.height - height) / 2
+        x: root.checked ? 25 : 6
+        Behavior on width { NumberAnimation { duration: 150 } }
         color: root.checked ? Theme.onPrimaryColor : Theme.onSurfaceVariantColor
         Behavior on x { NumberAnimation { duration: 150 } }
     }

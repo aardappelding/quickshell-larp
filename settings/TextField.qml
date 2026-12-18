@@ -1,0 +1,41 @@
+import QtQuick
+import qs.config
+
+// Single-line themed text input.
+Rectangle {
+    id: root
+    property alias text: input.text
+    property alias echoMode: input.echoMode
+    property string placeholder: ""
+    signal accepted()
+
+    function focusInput() { input.forceActiveFocus() }
+
+    implicitWidth: 220; implicitHeight: 34
+    radius: 10
+    color: Theme.surface
+    border.width: input.activeFocus ? 2 : 1
+    border.color: input.activeFocus ? Theme.primary : Qt.rgba(1, 1, 1, 0.08)
+
+    TextInput {
+        id: input
+        anchors.fill: parent
+        anchors.leftMargin: 12; anchors.rightMargin: 12
+        verticalAlignment: TextInput.AlignVCenter
+        color: Theme.onSurfaceColor
+        selectionColor: Theme.primary
+        selectedTextColor: Theme.onPrimaryColor
+        font.family: "Fira Code"; font.pointSize: 10
+        clip: true
+        onAccepted: root.accepted()
+
+        Text {
+            anchors.fill: parent
+            verticalAlignment: Text.AlignVCenter
+            visible: !input.text
+            text: root.placeholder
+            color: Theme.onSurfaceVariantColor; opacity: 0.6
+            font: input.font
+        }
+    }
+}

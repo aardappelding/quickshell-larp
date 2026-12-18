@@ -1,0 +1,28 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+
+// Rounded group of settings with a heading.
+Rectangle {
+    id: root
+    property string title: ""
+    default property alias content: column.data
+
+    Layout.fillWidth: true
+    implicitHeight: column.implicitHeight + 32
+    radius: 16
+    color: Theme.surfaceContainer
+
+    ColumnLayout {
+        id: column
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+        spacing: 14
+
+        Text {
+            visible: root.title !== ""
+            text: root.title
+            color: Theme.onSurfaceColor
+            font.family: "Fira Code"; font.pointSize: 13; font.bold: true
+        }
+    }
+}

@@ -1,0 +1,3 @@
+# Used by the Quickshell lock screen for fingerprint unlock (runs next to the
+# password check). One try per round; the lock screen restarts it.
+auth required pam_fprintd.so max-tries=1 timeout=60

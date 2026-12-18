@@ -2,17 +2,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.bar
+import qs.lockscreen
 import qs.popups
 import qs.services
 
 ShellRoot {
+    // Start the profile service so the greeter copy stays in sync.
+    Component.onCompleted: Profile.syncGreeter()
+
     Bar { id: topBar }
 
     CalendarPopup { bar: topBar }
     QuickSettingsPopup { bar: topBar }
     MediaPlayerPopup { bar: topBar }
-    ThemeSwitcherPopup { bar: topBar }
-    SettingsPopup { bar: topBar }
+    SettingsWindow { bar: topBar }
+    NotificationPopups { bar: topBar }
+    Lock {}
     PowerConfirm { bar: topBar }
 
     // --- Keybind entry points: qs ipc call <target> <function> ---
@@ -35,11 +40,12 @@ ShellRoot {
     }
     IpcHandler {
         target: "themeswitcher"
-        function toggle(): void { Popups.toggle("themeswitcher") }
+        function toggle(): void { Popups.toggleSettings("wallpaper") }
     }
     IpcHandler {
         target: "settings"
-        function toggle(): void { Popups.toggle("settings") }
+        function toggle(): void { Popups.toggleSettings() }
+        function open(page: string): void { Popups.openSettings(page) }
     }
     IpcHandler {
         target: "power"

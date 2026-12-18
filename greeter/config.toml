@@ -1,0 +1,9 @@
+# Installed as /etc/greetd/config.toml by greeter/install.sh.
+[terminal]
+vt = 7
+
+[default_session]
+# QT_SCALE_FACTOR: cage runs the screen at scale 1, so the greeter scales itself
+# (1.25 matches eDP-1 in your sway session).
+command = "cage -s -d -- env QT_SCALE_FACTOR=1.25 quickshell -p /etc/greetd/qs-greeter"
+user = "_greeter"

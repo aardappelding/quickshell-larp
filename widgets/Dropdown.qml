@@ -15,6 +15,7 @@ Rectangle {
         return found ? found.label : root.currentKey;
     }
     property bool open: false
+    property real maxTextWidth: 260
     signal selected(string key)
 
     implicitHeight: 30
@@ -58,6 +59,8 @@ Rectangle {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.maxTextWidth)
+            elide: Text.ElideRight
             text: root.text
             textFormat: Text.PlainText
             font.family: "Fira Code"; font.pointSize: 9.5

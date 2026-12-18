@@ -1,0 +1,157 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.config
+import qs.services
+import qs.widgets
+
+Page {
+    id: page
+    title: "Network"
+    subtitle: "Wi-Fi networks and connection details."
+
+    property string passwordFor: ""   // SSID whose password field is open
+
+    Component.onCompleted: Wifi.scan(true)
+    Timer { interval: 10000; running: page.visible; repeat: true; onTriggered: Wifi.scan(false) }
+
+    SettingsCard {
+        title: "Wi-Fi"
+
+        SettingsItem {
+            title: "Enabled"
+            description: "Turn the wireless radio on or off."
+            ToggleSwitch { checked: SystemState.isWifiOn; onToggled: SystemState.toggleWifi() }
+        }
+
+        SettingsItem {
+            visible: SystemState.isWifiOn
+            title: "Available networks"
+            description: Wifi.scanning ? "Scanning..." : Wifi.networks.length + " networks found"
+            Pill { icon: ""; text: "Scan"; onClicked: Wifi.scan(true) }
+        }
+
+        Text {
+            visible: Wifi.error !== ""
+            Layout.fillWidth: true
+            text: Wifi.error
+            color: Theme.danger
+            wrapMode: Text.Wrap
+            font.family: "Fira Code"; font.pointSize: 9
+        }
+
+        ColumnLayout {
+            visible: SystemState.isWifiOn
+            Layout.fillWidth: true
+            spacing: 6
+
+            Repeater {
+                model: Wifi.networks
+
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    readonly property var net: modelData
+                    readonly property bool asking: page.passwordFor === net.ssid
+
+                    Layout.fillWidth: true
+                    implicitHeight: col.implicitHeight + 16
+                    radius: 12
+                    color: net.active ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.15)
+                         : rowArea.containsMouse ? Theme.surface : "transparent"
+
+                    MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true }
+
+                    ColumnLayout {
+                        id: col
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                        spacing: 8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+                            Text {
+                                text: SystemState.getWifiIcon(row.net.signal)
+                                color: row.net.active ? Theme.primary : Theme.onSurfaceColor
+                                font.family: "Symbols Nerd Font"; font.pointSize: 14
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: row.net.ssid
+                                    elide: Text.ElideRight
+                                    color: Theme.onSurfaceColor
+                                    font.family: "Fira Code"; font.pointSize: 10.5; font.bold: row.net.active
+                                }
+                                Text {
+                                    text: (row.net.active ? "Connected" : row.net.saved ? "Saved" : row.net.secure ? "Secured" : "Open")
+                                        + " · " + row.net.signal + "%"
+                                    color: Theme.onSurfaceVariantColor
+                                    font.family: "Fira Code"; font.pointSize: 8.5
+                                }
+                            }
+                            Text {
+                                visible: row.net.secure
+                                text: ""
+                                color: Theme.onSurfaceVariantColor
+                                font.family: "Symbols Nerd Font"; font.pointSize: 10
+                            }
+                            Pill {
+                                visible: row.net.saved && !row.net.active
+                                text: "Forget"
+                                onClicked: Wifi.forget(row.net)
+                            }
+                            Pill {
+                                text: Wifi.busySsid === row.net.ssid ? "Connecting..." : row.net.active ? "Disconnect" : "Connect"
+                                onClicked: {
+                                    if (Wifi.busySsid !== "") return;
+                                    if (row.net.active) Wifi.disconnect(row.net);
+                                    else if (row.net.secure && !row.net.saved) { page.passwordFor = row.net.ssid; pw.text = ""; pw.focusInput(); }
+                                    else Wifi.connect(row.net, "");
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            visible: row.asking
+                            Layout.fillWidth: true
+                            spacing: 8
+                            TextField {
+                                id: pw
+                                Layout.fillWidth: true
+                                placeholder: "Password for " + row.net.ssid
+                                echoMode: TextInput.Password
+                                onAccepted: if (text !== "") { Wifi.connect(row.net, text); page.passwordFor = ""; }
+                            }
+                            Pill { text: "Cancel"; onClicked: page.passwordFor = "" }
+                            Pill {
+                                text: "Join"
+                                onClicked: if (pw.text !== "") { Wifi.connect(row.net, pw.text); page.passwordFor = ""; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsCard {
+        title: "Connection details"
+
+        Text {
+            Layout.fillWidth: true
+            text: Network.wifiText + (Network.ethText !== "" ? "\n\n" + Network.ethText : "")
+            color: Theme.onSurfaceVariantColor
+            font.family: "Fira Code"; font.pointSize: 9.5
+            lineHeight: 1.2
+        }
+
+        SettingsItem {
+            title: "Advanced"
+            description: "VPNs, static IPs and other connection settings."
+            Pill { icon: ""; text: "Open editor"; onClicked: { Quickshell.execDetached(["nm-connection-editor"]); Popups.close(); } }
+        }
+    }
+}

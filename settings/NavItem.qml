@@ -1,0 +1,43 @@
+import QtQuick
+import qs.config
+import qs.services
+
+// Sidebar entry of the settings window.
+Rectangle {
+    id: root
+    property string page: ""
+    property string icon: ""
+    property string label: ""
+    readonly property bool selected: Popups.settingsPage === page
+
+    width: parent ? parent.width : 220
+    height: 42
+    radius: height / 2
+    color: selected ? Theme.primary : area.containsMouse ? Theme.surfaceContainer : "transparent"
+    Behavior on color { ColorAnimation { duration: 120 } }
+
+    Text {
+        id: iconText
+        x: 14
+        anchors.verticalCenter: parent.verticalCenter
+        width: 22
+        horizontalAlignment: Text.AlignHCenter
+        text: root.icon
+        color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
+        font.family: "Symbols Nerd Font"; font.pointSize: 13
+    }
+    Text {
+        anchors.left: iconText.right; anchors.leftMargin: 14
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.label
+        color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
+        font.family: "Fira Code"; font.pointSize: 11
+    }
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Popups.settingsPage = root.page
+    }
+}

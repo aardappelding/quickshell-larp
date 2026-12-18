@@ -1,18 +1,20 @@
 import QtQuick
-import Quickshell
+import Quickshell.Bluetooth
 import qs.config
 import qs.services
 
-// Left click toggles, right click opens the manager.
-Rectangle {
-    implicitHeight: 60; radius: 12
-    color: SystemState.isBtOn ? Theme.primary : Theme.surfaceContainer
-    Text { anchors.centerIn: parent; text: "  Bluetooth"; font.bold: true; color: SystemState.isBtOn ? Theme.onPrimaryColor : Theme.onSurfaceColor; font.family: "Symbols Nerd Font" }
-    MouseArea {
-        anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: (mouse) => {
-            if (mouse.button === Qt.LeftButton) SystemState.toggleBluetooth();
-            else { Quickshell.execDetached(["blueman-manager"]); Popups.close(); }
-        }
-    }
+// Click toggles Bluetooth, the chevron lists devices, right click opens settings.
+ToggleTile {
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var connected: adapter ? adapter.devices.values.filter(d => d.connected) : []
+
+    icon: active ? "" : "󰂲"
+    label: "Bluetooth"
+    sublabel: !active ? "Off"
+        : connected.length === 1 ? connected[0].name
+        : connected.length > 1 ? connected.length + " devices"
+        : "On"
+    active: adapter ? adapter.enabled : false
+    onToggled: if (adapter) adapter.enabled = !adapter.enabled
+    onSecondaryClicked: Popups.openSettings("bluetooth")
 }
