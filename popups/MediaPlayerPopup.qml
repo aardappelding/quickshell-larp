@@ -79,7 +79,7 @@ BarPopup {
             color: Theme.onSurfaceVariantColor; font.family: "Fira Code"; font.pointSize: 10
         }
 
-        SeekBar { Layout.fillWidth: true; player: popup.player }
+        SeekBar { Layout.fillWidth: true; player: popup.player; active: popup.shown }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter

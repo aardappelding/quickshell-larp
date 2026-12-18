@@ -24,11 +24,32 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     readonly property bool shown: Popups.current === name
-    // Stays visible while the closing animation plays.
-    visible: shown || frame.px > 0.001 || frame.py > 0.001
+    // The window stays mapped all the time (invisible and click-through while
+    // closed). Mapping it on first open made the first animation run slow and
+    // overshoot: the surface was still being sized and its content prepared
+    // while the animation played.
+    visible: true
+    mask: Region { item: root.shown ? catcher : null }
     color: "transparent"
 
+    onShownChanged: {
+        if (shown) { closeAnim.stop(); openAnim.restart(); }
+        else { openAnim.stop(); closeAnim.restart(); }
+    }
+
+    ParallelAnimation {
+        id: openAnim
+        NumberAnimation { target: frame; property: "px"; to: 1; duration: 340; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
+        NumberAnimation { target: frame; property: "py"; to: 1; duration: 480; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+    }
+    ParallelAnimation {
+        id: closeAnim
+        NumberAnimation { target: frame; property: "px"; to: 0; duration: 170; easing.type: Easing.InCubic }
+        NumberAnimation { target: frame; property: "py"; to: 0; duration: 200; easing.type: Easing.InCubic }
+    }
+
     MouseArea {
+        id: catcher
         anchors.fill: parent
         enabled: root.shown
         acceptedButtons: Qt.AllButtons
@@ -47,10 +68,8 @@ PanelWindow {
         border.color: Theme.surfaceContainer
         border.width: 2
 
-        property real px: root.shown ? 1 : 0
-        property real py: root.shown ? 1 : 0
-        Behavior on px { NumberAnimation { duration: root.shown ? 340 : 170; easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.3 } }
-        Behavior on py { NumberAnimation { duration: root.shown ? 480 : 200; easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.6 } }
+        property real px: 0
+        property real py: 0
 
         readonly property real originX: Popups.originX >= 0 ? Popups.originX - x : width / 2
         transform: Scale {

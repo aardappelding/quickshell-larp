@@ -8,7 +8,7 @@ BarPopup {
     name: "themeswitcher"
     popupWidth: 640
     popupHeight: 480
-    onVisibleChanged: if (visible) Wallpapers.refresh()
+    onShownChanged: if (shown) Wallpapers.refresh()
 
     ColumnLayout {
         anchors.fill: parent

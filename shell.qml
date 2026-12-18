@@ -13,6 +13,7 @@ ShellRoot {
     MediaPlayerPopup { bar: topBar }
     ThemeSwitcherPopup { bar: topBar }
     SettingsPopup { bar: topBar }
+    PowerConfirm { bar: topBar }
 
     // --- Keybind entry points: qs ipc call <target> <function> ---
     IpcHandler {
@@ -39,5 +40,10 @@ ShellRoot {
     IpcHandler {
         target: "settings"
         function toggle(): void { Popups.toggle("settings") }
+    }
+    IpcHandler {
+        target: "power"
+        function reboot(): void { Popups.askPower("reboot") }
+        function poweroff(): void { Popups.askPower("poweroff") }
     }
 }

@@ -7,6 +7,7 @@ import qs.config
 ColumnLayout {
     id: root
     property var player: null
+    property bool active: true // only poll the position while it is on screen
     readonly property bool known: player !== null && player.positionSupported && player.lengthSupported && player.length > 0
 
     function fmt(s) {
@@ -17,7 +18,7 @@ ColumnLayout {
 
     // MPRIS position does not update on its own.
     Timer {
-        running: root.visible && root.player !== null && root.player.playbackState === MprisPlaybackState.Playing
+        running: root.active && root.player !== null && root.player.playbackState === MprisPlaybackState.Playing
         interval: 1000; repeat: true
         onTriggered: root.player.positionChanged()
     }

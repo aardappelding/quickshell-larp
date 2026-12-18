@@ -10,7 +10,6 @@ BarPopup {
     closeButton: false
     popupWidth: 380
     popupHeight: 420
-    onVisibleChanged: if (!visible) confirmOverlay.visible = false
 
     ColumnLayout {
         anchors.fill: parent
@@ -37,9 +36,6 @@ BarPopup {
 
         PowerButtons {
             Layout.fillWidth: true; Layout.alignment: Qt.AlignHCenter
-            onConfirm: (type, name) => confirmOverlay.ask(type, name)
         }
     }
-
-    ConfirmOverlay { id: confirmOverlay; anchors.fill: parent }
 }

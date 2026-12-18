@@ -7,6 +7,8 @@ Singleton {
     property string current: ""
     // x of the pill the popup grows from (-1 = no pill, e.g. opened by keybind)
     property real originX: -1
+    // "reboot" or "poweroff" while the power confirmation is open
+    property string powerAction: ""
 
     function toggle(name, from) {
         if (current === name) { current = ""; return; }
@@ -14,4 +16,5 @@ Singleton {
         current = name;
     }
     function close() { current = "" }
+    function askPower(action) { powerAction = action; current = "power"; }
 }
