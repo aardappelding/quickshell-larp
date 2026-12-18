@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import argparse
+import contextlib
+import fcntl
 import json
 import os
 import sys
@@ -7,6 +9,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -20,21 +23,53 @@ STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "stat
 TOKEN_PATH = STATE_DIR / "gcal_token.json"
 
 
+AUTH_TIMEOUT_SECONDS = 300
+
+
+def run_login_flow():
+    """Open the browser for Google sign-in and wait for it to finish."""
+    if not CREDS_PATH.exists():
+        raise FileNotFoundError(f"Missing OAuth credentials at {CREDS_PATH}")
+    flow = InstalledAppFlow.from_client_secrets_file(str(CREDS_PATH), SCOPES)
+    # The flow prints its prompt to stdout, which Quickshell reads as JSON.
+    with contextlib.redirect_stdout(sys.stderr):
+        try:
+            return flow.run_local_server(port=0, timeout_seconds=AUTH_TIMEOUT_SECONDS)
+        except Exception as exc:
+            raise RuntimeError(
+                "Google sign-in was not completed in the browser; try again"
+            ) from exc
+
+
+def save_token(creds):
+    TOKEN_PATH.write_text(creds.to_json())
+    TOKEN_PATH.chmod(0o600)
+
+
 def get_service():
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    creds = None
-    if TOKEN_PATH.exists():
-        creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+    # Quickshell can start several of these at once; the lock makes sure only
+    # one of them opens the sign-in page and the rest reuse the new token.
+    with open(STATE_DIR / "gcal_auth.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
 
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            if not CREDS_PATH.exists():
-                raise FileNotFoundError(f"Missing OAuth credentials at {CREDS_PATH}")
-            flow = InstalledAppFlow.from_client_secrets_file(str(CREDS_PATH), SCOPES)
-            creds = flow.run_local_server(port=0)
-        TOKEN_PATH.write_text(creds.to_json())
+        creds = None
+        if TOKEN_PATH.exists():
+            try:
+                creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+            except ValueError:
+                creds = None  # unreadable token file: sign in again
+
+        if not creds or not creds.valid:
+            if creds and creds.refresh_token:
+                try:
+                    creds.refresh(Request())
+                except RefreshError:
+                    # Refresh token expired or revoked: sign in again.
+                    creds = run_login_flow()
+            else:
+                creds = run_login_flow()
+            save_token(creds)
 
     return build("calendar", "v3", credentials=creds, cache_discovery=False)
 
