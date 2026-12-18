@@ -29,7 +29,7 @@ Every screenshot below uses a different wallpaper and theme.
   Notifications, Profile picture and About.
 - **Notifications**: built-in daemon with do-not-disturb and a choice of screen position.
 - **Lock screen**: unlocks with fingerprint *or* password at the same time.
-- **Login screen**: greetd greeter with the same look, your wallpaper and profile picture,
+- **Login screen**: greetd greeter with, your current wallpaper and profile picture,
   fingerprint login and a session / power menu.
 - **Reboot / power off**: confirmation in the middle of a blurred screen, usable with arrow keys and Enter.
 - **Themes**: Ocean, Catppuccin, Gruvbox, Nord, Rose Pine, or colours generated from the wallpaper.
