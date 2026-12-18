@@ -39,8 +39,8 @@ PanelWindow {
 
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: frame; property: "px"; to: 1; duration: 340; easing.type: Easing.OutBack; easing.overshoot: 1.3 }
-        NumberAnimation { target: frame; property: "py"; to: 1; duration: 480; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+        NumberAnimation { target: frame; property: "px"; to: 1; duration: 280; easing.type: Easing.OutCubic }
+        NumberAnimation { target: frame; property: "py"; to: 1; duration: 380; easing.type: Easing.OutBack; easing.overshoot: 0.5 }
     }
     ParallelAnimation {
         id: closeAnim
@@ -57,7 +57,7 @@ PanelWindow {
     }
 
     // Grows out of the pill like a drop of liquid: it spreads sideways first,
-    // then stretches down and settles with a small wobble.
+    // then stretches down and settles with a slight overshoot.
     Rectangle {
         id: frame
         x: root.side === "right" ? parent.width - width - 20 : (parent.width - width) / 2

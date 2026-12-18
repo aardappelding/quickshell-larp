@@ -1,0 +1,57 @@
+import QtQuick
+import qs.config
+import qs.services
+
+// Date/time and notification bell in one pill; each half has its own click.
+// Hovering a half outlines just that half: the outer border on its side plus a
+// solid divider line closing it off.
+Rectangle {
+    id: root
+    property bool flat: false   // no background (segmented and solid bar)
+
+    readonly property bool bellShown: bell.visible
+    readonly property int hoveredHalf: clock.hovered ? 1 : bell.hovered ? 2 : 0
+
+    implicitHeight: 36
+    implicitWidth: row.implicitWidth
+    radius: height / 2
+    color: flat ? "transparent" : Theme.surfaceContainer
+
+    Row {
+        id: row
+        anchors.verticalCenter: parent.verticalCenter
+        ClockPill { id: clock; flat: true; hoverColor: "transparent" }
+        Item { width: divider.width; height: 1; visible: root.bellShown }
+        NotifPill { id: bell; flat: true; hoverColor: "transparent" }
+    }
+
+    // Divider: faint by default, a solid accent line while either half is hovered.
+    Rectangle {
+        id: divider
+        visible: root.bellShown
+        x: clock.width
+        anchors.verticalCenter: parent.verticalCenter
+        width: 2
+        height: root.hoveredHalf ? root.height : 18
+        color: root.hoveredHalf ? Theme.primary : Theme.onSurfaceVariantColor
+        opacity: root.hoveredHalf ? 1 : 0.3
+    }
+
+    // Outline of the hovered half: a full-size border clipped to that half.
+    Item {
+        visible: root.hoveredHalf !== 0
+        clip: true
+        x: root.hoveredHalf === 2 ? divider.x : 0
+        width: !root.bellShown ? root.width
+             : root.hoveredHalf === 2 ? root.width - divider.x : divider.x + divider.width
+        height: root.height
+        Rectangle {
+            x: -parent.x
+            width: root.width; height: root.height
+            radius: root.radius
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.primary
+        }
+    }
+}

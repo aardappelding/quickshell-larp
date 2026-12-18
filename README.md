@@ -10,35 +10,67 @@ Every screenshot below uses a different wallpaper and theme.
 |---|---|
 | ![Desktop with a notification (wallpaper colours)](screenshots/desktop.jpg) | ![Calendar with Google Calendar sync (Catppuccin)](screenshots/calendar.jpg) |
 | **Desktop & notifications** (colours from the wallpaper) | **Calendar** with Google Calendar sync (Catppuccin) |
-| ![Quick settings (Nord)](screenshots/quicksettings.jpg) | ![Media player (Ocean)](screenshots/media.jpg) |
-| **Quick settings** (Nord) | **Media player** (Ocean) |
-| ![Settings, wallpaper and theme (Rose Pine)](screenshots/settings-theme.jpg) | ![Settings, about (Gruvbox)](screenshots/settings-about.jpg) |
-| **Settings: Wallpaper & Theme** (Rose Pine) | **Settings: About** (Gruvbox) |
-| ![Reboot confirmation over a blurred screen](screenshots/power.jpg) | ![Lock screen clock](screenshots/lock.jpg) |
-| **Reboot / power off confirmation** | **Lock screen** |
-| ![Login screen](screenshots/login.jpg) | |
-| **Login screen** (greetd) | |
+| ![Quick settings (Nord)](screenshots/quicksettings.jpg) | ![Notification center (Gruvbox)](screenshots/notifications.jpg) |
+| **Quick settings** (Nord) | **Notification center** (Gruvbox) |
+| ![Media player (Ocean)](screenshots/media.jpg) | ![Settings, wallpaper and theme (Rose Pine)](screenshots/settings-theme.jpg) |
+| **Media player** (Ocean) | **Settings: Wallpaper & Theme** (Rose Pine) |
+| ![Settings, about (Gruvbox)](screenshots/settings-about.jpg) | ![Settings, profile and fingerprints (Catppuccin)](screenshots/settings-profile.jpg) |
+| **Settings: About** (Gruvbox) | **Settings: Profile & fingerprints** (Catppuccin) |
+| ![Reboot confirmation over a blurred screen](screenshots/power.jpg) | ![Password prompt over a blurred screen (Nord)](screenshots/polkit.jpg) |
+| **Reboot / power off confirmation** | **Password prompt** (polkit, Nord) |
+| ![Lock screen clock](screenshots/lock.jpg) | ![Login screen](screenshots/login.jpg) |
+| **Lock screen** | **Login screen** (greetd) |
+
+### Bar styles
+Pick one in Settings > Bar.
+
+**Pills** (Ocean): floating pills with a gap to the screen edges
+![Pills bar](screenshots/bar-pills.png)
+
+**Segments** (Rose Pine): left, centre and right blocks against the screen edges
+![Segments bar](screenshots/bar-segments.png)
+
+**Solid** (Catppuccin): one bar across the full width
+![Solid bar](screenshots/bar-solid.png)
 
 ## Features
-- **Bar**: launcher, workspaces, CPU, temperature, memory, clock, media, volume, network, battery.
+- **Bar**: three styles (pills, segments, solid). Void button (opens Settings), workspaces, CPU,
+  temperature, memory, date and time with the notification bell, media, volume, network, battery.
 - **Calendar**: month view with week numbers, two-way Google Calendar sync (create, edit, delete,
   repeating events, alerts, colours) and desktop reminders for upcoming events.
 - **Quick settings**: Wi-Fi and Bluetooth toggles with dropdown lists to switch network or device,
   brightness, volume, TLP power mode (AC / Battery / Auto), sleep, reboot and power off.
 - **Settings window**: Network, Bluetooth, Audio, Bar, Wallpaper & Theme,
-  Notifications, Profile picture and About.
-- **Notifications**: built-in daemon with do-not-disturb and a choice of screen position.
+  Notifications, Profile (picture and fingerprints) and About.
+- **Notifications**: built-in daemon with a notification center (grouped by app, clear one or all,
+  action buttons), do-not-disturb and a choice of screen position.
+- **Password prompt**: built-in polkit agent, so programs that need your password can ask for it.
+- **Fingerprints**: add and delete fingers in Settings > Profile.
 - **Lock screen**: unlocks with fingerprint *or* password at the same time.
-- **Login screen**: greetd greeter with, your current wallpaper and profile picture,
+- **Login screen**: greetd greeter with your current wallpaper and profile picture,
   fingerprint login and a session / power menu.
 - **Reboot / power off**: confirmation in the middle of a blurred screen, usable with arrow keys and Enter.
 - **Themes**: Ocean, Catppuccin, Gruvbox, Nord, Rose Pine, or colours generated from the wallpaper.
 
 ## Install
-    mv ~/.config/quickshell ~/.config/quickshell.bak     # keep your old config
-    git clone https://github.com/aardappelding/quickshell-larp.git ~/.config/quickshell
-    mkdir -p ~/bg                                        # put .jpg / .png wallpapers here
-    qs
+    git clone https://github.com/aardappelding/quickshell-larp.git
+    cd quickshell-larp
+    ./install.sh
+
+Run it as your normal user on Void Linux; it uses sudo where needed and asks before each step.
+It is safe to run again. What it does:
+
+- copies the config to `~/.config/quickshell` (an existing one is moved to `quickshell.bak-<date>`)
+- installs the missing packages below and enables the services they need
+- installs the Red Hat Display font if it is missing, and creates `~/bg` for wallpapers
+- adds autostart, keybinds and blur to your sway config (with a backup), and points out
+  binds, `bar {}` blocks and `output * bg` lines that clash
+- adds the Quickshell template to your matugen config
+- optional: the sudo rule for TLP mode switching, the greetd login screen and the Google
+  Calendar Python environment
+
+Options: `-y` accepts every default, `--no-packages` skips xbps, `--dry-run` only shows what it
+would do. The sections below describe the same steps for doing them by hand.
 
 ## Void packages
     sudo xbps-install -S awww matugen iproute2 mpv-mpris dbus NetworkManager bluez \
@@ -53,23 +85,26 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     bindsym $mod+t exec qs ipc call themeswitcher toggle      # opens Settings > Wallpaper & Theme
     bindsym $mod+s exec qs ipc call settings toggle
     bindsym $mod+l exec qs ipc call lock lock
+    bindsym $mod+n exec qs ipc call notifications toggle
     bindsym $mod+k exec qs ipc call quicksettings toggleBluetooth
     bindsym XF86AudioPlay exec qs ipc call mediaplayer playPause
     bindsym XF86AudioNext exec qs ipc call mediaplayer next
     bindsym XF86AudioPrev exec qs ipc call mediaplayer previous
 
-    # Blur behind the reboot / power off confirmation (SwayFX)
+    # Blur behind the reboot / power off confirmation and password prompt (SwayFX)
     layer_effects "quickshell-power" blur enable
+    layer_effects "quickshell-polkit" blur enable
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
 Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpaper.
 
 Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, wallpaper,
-notifications, profile, about), `qs ipc call power reboot` / `poweroff`.
+notifications, profile, about), `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
+`qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen
 `qs ipc call lock lock` locks the session (ext-session-lock). Fingerprint and password are checked
-side by side with the PAM files in `pam/`, so either one unlocks. Enroll a finger with
-`fprintd-enroll`.
+side by side with the PAM files in `pam/`, so either one unlocks. Add or delete fingers
+in Settings > Profile.
 
 ## Login screen (greetd)
 Login screen runs on greetd inside cage:

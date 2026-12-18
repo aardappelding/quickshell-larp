@@ -10,14 +10,22 @@ Rectangle {
     property color iconColor: Theme.primary
     property string tooltipText: "" // New property for hover text
     property color textColor: Theme.onSurfaceColor
+    // Flat: no background of its own (used inside the segmented and solid bar).
+    property bool flat: false
+    // Background on hover while flat (a lighter shade when the pill sits inside another pill).
+    property color hoverColor: Theme.surfaceContainer
+    readonly property alias hovered: mouseArea.containsMouse
     signal clicked()
+    signal rightClicked()
 
     implicitHeight: 36
     implicitWidth: layout.implicitWidth + 24
     radius: height / 2
-    color: Theme.surfaceContainer
-    
-    border.color: mouseArea.containsMouse ? Theme.primary : "transparent"
+    color: !flat ? Theme.surfaceContainer
+         : mouseArea.containsMouse ? hoverColor : "transparent"
+    Behavior on color { ColorAnimation { duration: 150 } }
+
+    border.color: !flat && mouseArea.containsMouse ? Theme.primary : "transparent"
     border.width: 2
 
     RowLayout {
@@ -46,8 +54,9 @@ Rectangle {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
-        hoverEnabled: true 
-        onClicked: root.clicked()
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => mouse.button === Qt.RightButton ? root.rightClicked() : root.clicked()
         onExited: root.tipReady = false
     }
 

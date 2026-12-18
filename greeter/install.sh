@@ -19,7 +19,13 @@ install -m 644 "$repo/lockscreen/LoginSurface.qml" "$repo/lockscreen/MenuButton.
 install -m 755 "$here/qs-skip-fprint.sh" /etc/greetd/qs-skip-fprint.sh
 
 [ -f /etc/greetd/config.toml ] && [ ! -f /etc/greetd/config.toml.orig ] && cp /etc/greetd/config.toml /etc/greetd/config.toml.orig
-install -m 644 "$here/config.toml" /etc/greetd/config.toml
+# QS_GREETER_SCALE (e.g. 1 or 1.5) overrides the greeter's scale factor.
+if [ -n "${QS_GREETER_SCALE:-}" ]; then
+    sed "s/QT_SCALE_FACTOR=[0-9.]*/QT_SCALE_FACTOR=$QS_GREETER_SCALE/" "$here/config.toml" > /etc/greetd/config.toml
+    chmod 644 /etc/greetd/config.toml
+else
+    install -m 644 "$here/config.toml" /etc/greetd/config.toml
+fi
 
 [ -f /etc/pam.d/greetd ] && [ ! -f /etc/pam.d/greetd.orig ] && cp /etc/pam.d/greetd /etc/pam.d/greetd.orig
 install -m 644 "$here/pam-greetd" /etc/pam.d/greetd

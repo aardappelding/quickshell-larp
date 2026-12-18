@@ -9,7 +9,8 @@ Rectangle {
     height: 36
     width: wsRow.width + 16
     radius: height / 2
-    color: Theme.surfaceContainer
+    property bool flat: false
+    color: flat ? "transparent" : Theme.surfaceContainer
 
     property int activeNum: I3.focusedWorkspace ? I3.focusedWorkspace.number : 1
 

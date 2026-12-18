@@ -21,8 +21,25 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-settings"
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    visible: shown || win.opacity > 0
+    visible: shown || win.px > 0
     color: "transparent"
+
+    // Same motion as the bar popups, but growing out of the middle of the screen:
+    // it spreads sideways first, then stretches up and down.
+    onShownChanged: {
+        if (shown) { closeAnim.stop(); openAnim.restart(); }
+        else { openAnim.stop(); closeAnim.restart(); }
+    }
+    ParallelAnimation {
+        id: openAnim
+        NumberAnimation { target: win; property: "px"; to: 1; duration: 300; easing.type: Easing.OutCubic }
+        NumberAnimation { target: win; property: "py"; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 0.5 }
+    }
+    ParallelAnimation {
+        id: closeAnim
+        NumberAnimation { target: win; property: "px"; to: 0; duration: 180; easing.type: Easing.InCubic }
+        NumberAnimation { target: win; property: "py"; to: 0; duration: 210; easing.type: Easing.InCubic }
+    }
 
     // Click outside closes.
     MouseArea {
@@ -43,10 +60,25 @@ PanelWindow {
         border.color: Theme.surfaceContainer
         clip: true
 
-        opacity: root.shown ? 1 : 0
-        scale: root.shown ? 1 : 0.95
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        property real px: 0
+        property real py: 0
+        transform: Scale {
+            origin.x: win.width / 2
+            origin.y: win.height / 2
+            xScale: 0.12 + 0.88 * win.px
+            yScale: 0.08 + 0.92 * win.py
+        }
+        opacity: Math.min(1, win.px * 4)
+
+        // Covers the content until the window has mostly opened, like the popups.
+        Rectangle {
+            z: 100
+            anchors.fill: parent
+            radius: win.radius
+            color: Theme.surface
+            opacity: 1 - Math.max(0, Math.min(1, (win.py - 0.45) * 2.2))
+            visible: opacity > 0
+        }
 
         MouseArea { anchors.fill: parent } // clicks inside don't close
 

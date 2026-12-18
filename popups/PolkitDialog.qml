@@ -1,0 +1,215 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Services.Polkit
+import qs.config
+import qs.services
+
+// Polkit agent: the password prompt programs show when they need extra rights
+// (adding a fingerprint, GParted, mounting disks, ...). Centered over a blurred
+// screen (layer_effects "quickshell-polkit" blur enable in the sway config).
+// Keys: Enter authenticates, Escape cancels.
+Scope {
+    id: root
+    required property var bar
+
+    PolkitAgent { id: agent }
+
+    IpcHandler {
+        target: "polkit"
+        function cancel(): void { root.cancel(); }
+        function isActive(): bool { return root.shown; }
+    }
+
+    readonly property var flow: agent.flow
+    readonly property bool shown: agent.isActive && flow !== null
+    property bool busy: false
+    property string error: ""
+
+    onShownChanged: { busy = false; error = ""; field.text = ""; }
+
+    Connections {
+        target: root.flow
+        ignoreUnknownSignals: true
+        function onIsResponseRequiredChanged() {
+            if (root.flow.isResponseRequired) { root.busy = false; field.text = ""; field.forceActiveFocus(); }
+        }
+        function onAuthenticationFailed() { root.busy = false; root.error = "Wrong password, try again."; }
+    }
+
+    function submit() {
+        if (!flow || !flow.isResponseRequired || busy) return;
+        busy = true; error = "";
+        flow.submit(field.text);
+    }
+    function cancel() { if (flow) flow.cancelAuthenticationRequest(); }
+
+    PanelWindow {
+        screen: root.bar.screen
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell-polkit"
+        WlrLayershell.keyboardFocus: root.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        visible: root.shown || dim.opacity > 0
+        color: "transparent"
+
+        Rectangle {
+            id: dim
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.35)
+            opacity: root.shown ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+        }
+
+        Rectangle {
+            id: card
+            anchors.centerIn: parent
+            width: 420
+            height: content.implicitHeight + 56
+            radius: 24
+            color: Theme.surface
+            border.color: Theme.surfaceContainer
+            border.width: 2
+            opacity: dim.opacity
+            scale: root.shown ? 1 : 0.9
+            Behavior on scale { NumberAnimation { duration: 260; easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.4 } }
+
+            Column {
+                id: content
+                anchors.centerIn: parent
+                width: parent.width - 56
+                spacing: 14
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 64; height: 64; radius: 32
+                    color: Theme.surfaceContainer
+                    Text {
+                        anchors.centerIn: parent
+                        text: ""
+                        font.family: "Symbols Nerd Font"; font.pointSize: 24
+                        color: Theme.primary
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Authentication required"
+                    color: Theme.onSurfaceColor
+                    font.family: "Fira Code"; font.pointSize: 15; font.bold: true
+                }
+
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: root.flow ? root.flow.message : ""
+                    color: Theme.onSurfaceVariantColor
+                    font.family: "Fira Code"; font.pointSize: 10
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "as " + Profile.username
+                    color: Theme.onSurfaceVariantColor; opacity: 0.7
+                    font.family: "Fira Code"; font.pointSize: 9
+                }
+
+                // Password field
+                Rectangle {
+                    width: parent.width; height: 44; radius: 22
+                    color: Theme.surfaceContainer
+                    border.width: 2
+                    border.color: root.error !== "" ? Theme.danger : field.activeFocus ? Theme.primary : "transparent"
+                    opacity: root.flow && root.flow.isResponseRequired ? 1 : 0.5
+
+                    TextInput {
+                        id: field
+                        anchors.fill: parent
+                        anchors.leftMargin: 20; anchors.rightMargin: 20
+                        verticalAlignment: TextInput.AlignVCenter
+                        echoMode: root.flow && root.flow.responseVisible ? TextInput.Normal : TextInput.Password
+                        passwordCharacter: "•"
+                        enabled: !root.busy
+                        focus: true
+                        color: Theme.onSurfaceColor
+                        selectionColor: Theme.primary
+                        font.family: "Fira Code"; font.pointSize: 11
+                        clip: true
+                        onAccepted: root.submit()
+                        Keys.onEscapePressed: root.cancel()
+
+                        Text {
+                            anchors.fill: parent
+                            verticalAlignment: Text.AlignVCenter
+                            visible: !field.text
+                            text: {
+                                const p = root.flow ? root.flow.inputPrompt.trim().replace(/:$/, "") : "";
+                                return p !== "" ? p : "Password";
+                            }
+                            color: Theme.onSurfaceVariantColor; opacity: 0.6
+                            font: field.font
+                        }
+                    }
+                }
+
+                // Error or extra info from PAM (e.g. "Place your finger on the reader")
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    visible: text !== ""
+                    text: root.error !== "" ? root.error
+                        : root.busy ? "Checking…"
+                        : root.flow ? root.flow.supplementaryMessage : ""
+                    color: root.error !== "" || (root.flow && root.flow.supplementaryIsError) ? Theme.danger : Theme.onSurfaceVariantColor
+                    font.family: "Fira Code"; font.pointSize: 9
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 14
+
+                    Repeater {
+                        model: [
+                            { label: "Cancel", primary: false },
+                            { label: "Authenticate", primary: true }
+                        ]
+                        Rectangle {
+                            id: btn
+                            required property var modelData
+                            width: 150; height: 44; radius: 22
+                            color: modelData.primary ? Theme.primary : (hover.containsMouse ? Theme.surfaceContainer : "transparent")
+                            border.width: 2
+                            border.color: modelData.primary ? Theme.primary : Theme.surfaceContainer
+                            opacity: modelData.primary && root.busy ? 0.6 : 1
+                            Text {
+                                anchors.centerIn: parent
+                                text: btn.modelData.label
+                                color: btn.modelData.primary ? Theme.onPrimaryColor : Theme.onSurfaceColor
+                                font.family: "Fira Code"; font.pointSize: 11; font.bold: btn.modelData.primary
+                            }
+                            MouseArea {
+                                id: hover
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: btn.modelData.primary ? root.submit() : root.cancel()
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Enter authenticate · Esc cancel"
+                    color: Theme.onSurfaceVariantColor; opacity: 0.6
+                    font.family: "Fira Code"; font.pointSize: 8
+                }
+            }
+        }
+    }
+}

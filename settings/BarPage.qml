@@ -8,6 +8,25 @@ Page {
     subtitle: "Choose what the top bar shows."
 
     SettingsCard {
+        title: "Style"
+
+        SettingsItem {
+            title: "Bar style"
+            description: "Pills float apart, segments and solid touch the screen edges."
+            SegmentedControl {
+                Layout.preferredWidth: 300
+                model: [
+                    { key: "pills", label: "Pills" },
+                    { key: "segments", label: "Segments" },
+                    { key: "solid", label: "Solid" }
+                ]
+                currentKey: Settings.barStyle
+                onSelected: key => Settings.barStyle = key
+            }
+        }
+    }
+
+    SettingsCard {
         title: "Modules"
 
         Repeater {

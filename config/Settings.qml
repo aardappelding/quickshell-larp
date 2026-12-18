@@ -18,6 +18,7 @@ Singleton {
     property alias showDate: data.showDate
     property alias use24h: data.use24h
     property alias workspaceCount: data.workspaceCount
+    property alias barStyle: data.barStyle
     property alias notifEnabled: data.notifEnabled
     property alias notifDnd: data.notifDnd
     property alias notifPosition: data.notifPosition
@@ -35,7 +36,7 @@ Singleton {
             id: data
             property string themeName: "Ocean"
             property string wallpaper: ""
-            property string wallpaperDir: "/home/leon/bg"
+            property string wallpaperDir: Quickshell.env("HOME") + "/bg"
             property string wallpaperMode: "fill"
             property var wallpaperPalette: null
             property bool showCpu: true
@@ -46,6 +47,8 @@ Singleton {
             property bool showDate: true
             property bool use24h: true
             property int workspaceCount: 5
+            // "pills", "segments" or "solid"
+            property string barStyle: "pills"
             property bool notifEnabled: true
             property bool notifDnd: false
             property string notifPosition: "top-right"

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.bar
+import qs.config
 import qs.lockscreen
 import qs.popups
 import qs.services
@@ -17,8 +18,10 @@ ShellRoot {
     MediaPlayerPopup { bar: topBar }
     SettingsWindow { bar: topBar }
     NotificationPopups { bar: topBar }
+    NotificationCenter { bar: topBar }
     Lock {}
     PowerConfirm { bar: topBar }
+    PolkitDialog { bar: topBar }
 
     // --- Keybind entry points: qs ipc call <target> <function> ---
     IpcHandler {
@@ -46,6 +49,12 @@ ShellRoot {
         target: "settings"
         function toggle(): void { Popups.toggleSettings() }
         function open(page: string): void { Popups.openSettings(page) }
+    }
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void { Popups.toggle("notifications") }
+        function toggleDnd(): void { Settings.notifDnd = !Settings.notifDnd }
+        function clear(): void { Notifs.clearAll() }
     }
     IpcHandler {
         target: "power"
