@@ -43,7 +43,7 @@ PanelWindow {
         height: bar.height + bar.radius
         radius: bar.radius
         color: Theme.surface
-        border.color: Theme.surfaceContainer
+        border.color: Theme.outline
         border.width: 1
     }
     Segment {   // left

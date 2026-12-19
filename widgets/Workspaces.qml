@@ -33,6 +33,15 @@ Rectangle {
                 width: 28; height: 28
                 property bool isActive: wsPill.activeNum === (index + 1)
 
+                // Same hover as the other buttons on the segmented and solid bar
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    visible: wsPill.flat && !parent.isActive
+                    color: wsArea.containsMouse ? Theme.hoverFill : "transparent"
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
+
                 Text {
                     anchors.centerIn: parent
                     text: (parent.index + 1).toString()
@@ -43,7 +52,9 @@ Rectangle {
                 }
 
                 MouseArea {
+                    id: wsArea
                     anchors.fill: parent
+                    hoverEnabled: true
                     onClicked: { Popups.close(); I3.dispatch("workspace number " + (parent.index + 1)) }
                 }
             }

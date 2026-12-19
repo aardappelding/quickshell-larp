@@ -8,7 +8,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: 40; implicitHeight: 40; radius: 20
-    color: highlighted ? Theme.primary : Theme.surfaceContainer
+    color: highlighted ? Theme.primary : Theme.surfaceHigh
     opacity: enabled ? 1 : 0.35
     border.width: 2
     border.color: area.containsMouse ? Theme.primary : "transparent"

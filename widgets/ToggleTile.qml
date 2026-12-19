@@ -16,7 +16,7 @@ Rectangle {
 
     implicitHeight: 60
     radius: 14
-    color: active ? Theme.primary : Theme.surfaceContainer
+    color: active ? Theme.primary : Theme.surfaceHigh
     Behavior on color { ColorAnimation { duration: 150 } }
 
     readonly property color fg: active ? Theme.onPrimaryColor : Theme.onSurfaceColor

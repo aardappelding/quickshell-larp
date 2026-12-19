@@ -13,7 +13,7 @@ Rectangle {
     // Flat: no background of its own (used inside the segmented and solid bar).
     property bool flat: false
     // Background on hover while flat (a lighter shade when the pill sits inside another pill).
-    property color hoverColor: Theme.surfaceContainer
+    property color hoverColor: Theme.hoverFill
     readonly property alias hovered: mouseArea.containsMouse
     signal clicked()
     signal rightClicked()
@@ -82,7 +82,7 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 color: Theme.surface
-                border.color: Theme.surfaceContainer
+                border.color: Theme.outline
                 border.width: 2
                 radius: 8
                 Text {

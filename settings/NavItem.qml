@@ -13,7 +13,7 @@ Rectangle {
     width: parent ? parent.width : 220
     height: 42
     radius: height / 2
-    color: selected ? Theme.primary : area.containsMouse ? Theme.surfaceContainer : "transparent"
+    color: selected ? Theme.primary : area.containsMouse ? Theme.surfaceHigh : "transparent"
     Behavior on color { ColorAnimation { duration: 120 } }
 
     Text {

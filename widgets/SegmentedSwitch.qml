@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: segmentWidth * 2 + 6
     implicitHeight: 30
     radius: height / 2
-    color: Theme.surfaceContainer
+    color: Theme.surfaceHigh
     border.color: mouse.containsMouse ? Theme.primary : "transparent"
     border.width: 1
 

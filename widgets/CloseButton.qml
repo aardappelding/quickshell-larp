@@ -4,7 +4,7 @@ import qs.services
 
 Rectangle {
     implicitWidth: 28; implicitHeight: 28; radius: 14
-    color: area.containsMouse ? Theme.danger : Theme.surfaceContainer
+    color: area.containsMouse ? Theme.danger : Theme.surfaceHigh
     Text {
         anchors.centerIn: parent
         text: "\u2715"

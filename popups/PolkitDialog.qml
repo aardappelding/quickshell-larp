@@ -71,7 +71,7 @@ Scope {
             height: content.implicitHeight + 56
             radius: 24
             color: Theme.surface
-            border.color: Theme.surfaceContainer
+            border.color: Theme.outline
             border.width: 2
             opacity: dim.opacity
             scale: root.shown ? 1 : 0.9

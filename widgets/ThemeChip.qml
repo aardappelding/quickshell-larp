@@ -5,7 +5,7 @@ Pill {
     required property string themeName
     readonly property bool selected: Settings.themeName === themeName
     text: themeName
-    color: selected ? Theme.primary : Theme.surfaceContainer
+    color: selected ? Theme.primary : Theme.surfaceHigh
     textColor: selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
     onClicked: Settings.themeName = themeName
 }

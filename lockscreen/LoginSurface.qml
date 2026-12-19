@@ -25,6 +25,8 @@ Item {
 
     property bool loginShown: false
     signal submitted(string password)
+    // Enter (or the arrow) on an empty password: scan the fingerprint again.
+    signal fingerprintRequested()
 
     readonly property string fontFamily: "Red Hat Display"
 
@@ -204,7 +206,7 @@ Item {
                     clip: true
                     enabled: !root.busy
                     onTextChanged: idleTimer.restart()
-                    onAccepted: if (text !== "") root.submitted(text)
+                    onAccepted: text !== "" ? root.submitted(text) : root.fingerprintRequested()
                     Keys.onEscapePressed: { text = ""; root.loginShown = false; root.forceActiveFocus(); }
 
                     Text {
@@ -232,7 +234,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: if (passwordInput.text !== "") root.submitted(passwordInput.text)
+                    onClicked: passwordInput.text !== "" ? root.submitted(passwordInput.text) : root.fingerprintRequested()
                 }
             }
         }

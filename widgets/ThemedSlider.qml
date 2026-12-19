@@ -6,7 +6,7 @@ import qs.config
 Slider {
     id: control
     implicitHeight: 24
-    property color trackColor: Theme.surfaceContainer
+    property color trackColor: Theme.surfaceHigh
 
     background: Rectangle {
         x: control.leftPadding

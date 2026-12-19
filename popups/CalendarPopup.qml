@@ -326,7 +326,7 @@ BarPopup {
                         anchors.centerIn: parent
                         width: Math.min(parent.width, parent.height) - 4; height: width; radius: width / 2
                         visible: !cell.isWeekNum
-                        color: cell.isToday ? Theme.primary : (cell.isSelected || hover.containsMouse) ? Theme.surfaceContainer : "transparent"
+                        color: cell.isToday ? Theme.primary : (cell.isSelected || hover.containsMouse) ? Theme.surfaceHigh : "transparent"
                         border.width: cell.isSelected && !cell.isToday ? 1 : 0
                         border.color: Theme.primary
                     }

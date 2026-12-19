@@ -66,7 +66,7 @@ PanelWindow {
         Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         radius: root.radius
         color: Theme.surface
-        border.color: Theme.surfaceContainer
+        border.color: Theme.outline
         border.width: 2
 
         property real px: 0

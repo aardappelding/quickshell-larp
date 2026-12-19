@@ -50,7 +50,7 @@ PanelWindow {
                 radius: 16
                 color: Theme.surface
                 border.width: 2
-                border.color: critical ? Theme.danger : Theme.surfaceContainer
+                border.color: critical ? Theme.danger : Theme.outline
 
                 opacity: 0
                 Component.onCompleted: opacity = 1

@@ -10,7 +10,7 @@ Rectangle {
     property bool flat: false   // no background (segmented and solid bar)
 
     readonly property bool bellShown: bell.visible
-    readonly property int hoveredHalf: clock.hovered ? 1 : bell.hovered ? 2 : 0
+    readonly property int hoveredHalf: root.flat ? 0 : clock.hovered ? 1 : bell.hovered ? 2 : 0
 
     implicitHeight: 36
     implicitWidth: row.implicitWidth
@@ -20,9 +20,9 @@ Rectangle {
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        ClockPill { id: clock; flat: true; hoverColor: "transparent" }
+        ClockPill { id: clock; flat: true; hoverColor: root.flat ? Theme.hoverFill : "transparent" }
         Item { width: divider.width; height: 1; visible: root.bellShown }
-        NotifPill { id: bell; flat: true; hoverColor: "transparent" }
+        NotifPill { id: bell; flat: true; hoverColor: root.flat ? Theme.hoverFill : "transparent" }
     }
 
     // Divider: faint by default, a solid accent line while either half is hovered.

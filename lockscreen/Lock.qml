@@ -36,6 +36,16 @@ Scope {
         locked = false;
         resetInputs();
     }
+    readonly property string enterHint: "Press Enter to use your fingerprint"
+    // Empty Enter: start listening for a finger again (after a timeout or error).
+    function retryFingerprint() {
+        if (!locked) return;
+        fingerprintUsable = true;
+        message = "";
+        if (fingerprint.active) { fingerprintHint = "Touch the fingerprint reader"; return; }
+        fingerprintHint = "Touch the fingerprint reader";
+        fingerprint.start();
+    }
     function startFingerprint() {
         if (!locked || !fingerprintUsable || fingerprint.active) return;
         fingerprint.start();
@@ -77,15 +87,16 @@ Scope {
         onCompleted: (result) => {
             if (result === PamResult.Success) { root.unlock(); return; }
             if (result === PamResult.Error) {
-                // No reader or no enrolled finger: stay password-only.
+                // Timed out, or no reader / no enrolled finger: stop listening.
+                // An empty Enter starts it again.
                 root.fingerprintUsable = false;
-                root.fingerprintHint = "";
+                root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : "";
                 return;
             }
             root.fingerprintHint = "Not recognised, try again";
             retry.restart();
         }
-        onError: { root.fingerprintUsable = false; root.fingerprintHint = ""; }
+        onError: { root.fingerprintUsable = false; root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : ""; }
     }
     Timer { id: retry; interval: 800; onTriggered: root.startFingerprint() }
 
@@ -109,6 +120,7 @@ Scope {
                 messageIsError: root.messageIsError
                 fingerprintHint: root.fingerprintHint
                 onSubmitted: (pw) => root.tryPassword(pw)
+                onFingerprintRequested: root.retryFingerprint()
 
                 MenuButton {
                     icon: "󰒲" // sleep

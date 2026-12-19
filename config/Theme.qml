@@ -21,10 +21,24 @@ Singleton {
 
     readonly property color background: current.background
     readonly property color surface: current.surface
-    readonly property color surfaceContainer: current.surfaceContainer
+    // Cards, pills and fields: pushed a little further from the surface for contrast.
+    readonly property color surfaceContainer: mix(current.surfaceContainer, current.onSurface, 0.06)
+    // Controls inside cards (dropdowns, chips, sliders) and hover backgrounds in menus.
+    readonly property color surfaceHigh: mix(current.surface, current.onSurface, 0.16)
+    // Darker than the surface: the settings sidebar.
+    readonly property color surfaceDim: mix(current.surface, "#000000", 0.4)
+    // Window and popup borders.
+    readonly property color outline: mix(current.surface, current.onSurface, 0.2)
+    // Hover background for buttons on the segmented and solid bar.
+    readonly property color hoverFill: mix(current.surface, current.primary, 0.24)
     readonly property color primary: current.primary
     readonly property color onPrimaryColor: current.onPrimary
     readonly property color onSurfaceColor: current.onSurface
     readonly property color onSurfaceVariantColor: current.onSurfaceVariant
     readonly property color danger: "#ff5555"
+
+    function mix(a, b, t) {
+        const c1 = Qt.color(a), c2 = Qt.color(b);
+        return Qt.rgba(c1.r + (c2.r - c1.r) * t, c1.g + (c2.g - c1.g) * t, c1.b + (c2.b - c1.b) * t, 1);
+    }
 }

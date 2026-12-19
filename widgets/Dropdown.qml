@@ -21,7 +21,7 @@ Rectangle {
     implicitHeight: 30
     implicitWidth: row.implicitWidth + 22
     radius: height / 2
-    color: Theme.surfaceContainer
+    color: Theme.surfaceHigh
     border.color: (mouse.containsMouse || root.open) ? Theme.primary : "transparent"
     border.width: 1
 
@@ -105,7 +105,7 @@ Rectangle {
             height: list.implicitHeight + 12
             radius: 12
             color: Theme.surface
-            border.color: Theme.surfaceContainer
+            border.color: Theme.outline
             border.width: 2
             opacity: root.open ? 1 : 0
             scale: root.open ? 1 : 0.94
@@ -130,7 +130,7 @@ Rectangle {
                         height: 28
                         radius: 8
                         color: current ? Theme.primary
-                            : optionMouse.containsMouse ? Theme.surfaceContainer : "transparent"
+                            : optionMouse.containsMouse ? Theme.surfaceHigh : "transparent"
 
                         Text {
                             id: optionText

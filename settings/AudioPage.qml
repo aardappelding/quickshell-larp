@@ -30,7 +30,6 @@ Page {
         ThemedSlider {
             id: slider
             Layout.fillWidth: true
-            trackColor: Theme.surface
             from: 0; to: 100
             Binding { target: slider; property: "value"; value: vr.value; when: !slider.pressed }
             onMoved: vr.moved(value)

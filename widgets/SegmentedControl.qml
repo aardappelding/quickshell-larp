@@ -15,7 +15,7 @@ Rectangle {
     implicitHeight: 34
     implicitWidth: 240
     radius: height / 2
-    color: Theme.surfaceContainer
+    color: Theme.surfaceHigh
     opacity: enabled ? 1 : 0.6
 
     Rectangle {

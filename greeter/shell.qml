@@ -29,6 +29,8 @@ ShellRoot {
     property bool waitingForPassword: false
     property string queuedPassword: ""
     property bool restarting: false
+    // The reader was used in this login attempt (so an empty Enter can restart it).
+    property bool fingerprintSeen: false
 
     FileView {
         path: root.dataDir + "greeter.json"
@@ -61,6 +63,15 @@ ShellRoot {
         else Greetd.cancelSession(); // continues in onStateChanged
     }
 
+    // Empty Enter: the reader timed out and PAM moved on to the password,
+    // so start the login again, which begins with the fingerprint.
+    function retryFingerprint() {
+        if (busy) return;
+        message = "";
+        if (!waitingForPassword) return; // still listening for a finger
+        fingerprintHint = "Touch the fingerprint reader";
+        restartSession();
+    }
     function submit(pw) {
         message = "";
         if (waitingForPassword) {
@@ -100,11 +111,13 @@ ShellRoot {
                 } else {
                     root.waitingForPassword = true;
                     root.busy = false;
+                    if (root.fingerprintSeen) root.fingerprintHint = "Press Enter to use your fingerprint";
                 }
             } else if (error) {
                 root.message = message;
                 root.messageIsError = true;
             } else if (/finger|swipe|touch|reader/i.test(message)) {
+                root.fingerprintSeen = true;
                 root.fingerprintHint = message;
             } else if (message !== "") {
                 root.message = message;
@@ -175,6 +188,7 @@ ShellRoot {
             messageIsError: root.messageIsError
             fingerprintHint: root.fingerprintHint
             onSubmitted: (pw) => root.submit(pw)
+            onFingerprintRequested: root.retryFingerprint()
             Component.onCompleted: forceActiveFocus()
 
             Connections {

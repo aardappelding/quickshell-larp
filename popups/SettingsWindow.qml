@@ -57,7 +57,7 @@ PanelWindow {
         radius: 22
         color: Theme.surface
         border.width: 2
-        border.color: Theme.surfaceContainer
+        border.color: Theme.outline
         clip: true
 
         property real px: 0
@@ -91,7 +91,7 @@ PanelWindow {
             width: 300
             anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 2 }
             topLeftRadius: win.radius - 2; bottomLeftRadius: win.radius - 2
-            color: Qt.rgba(Theme.surfaceContainer.r, Theme.surfaceContainer.g, Theme.surfaceContainer.b, 0.55)
+            color: Theme.surfaceDim
 
             ColumnLayout {
                 anchors { fill: parent; margins: 24; topMargin: 28 }
@@ -109,7 +109,7 @@ PanelWindow {
                     }
                     Rectangle {
                         width: 38; height: 38; radius: 19
-                        color: closeArea.containsMouse ? Theme.danger : Theme.surfaceContainer
+                        color: closeArea.containsMouse ? Theme.danger : Theme.surfaceHigh
                         Text {
                             anchors.centerIn: parent
                             text: "✕"
