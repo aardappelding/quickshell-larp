@@ -19,18 +19,31 @@ Singleton {
         ? Settings.wallpaperPalette
         : (presets[Settings.themeName] || presets["Ocean"])
 
-    readonly property color background: current.background
-    readonly property color surface: current.surface
+    // matugen's own backgrounds are nearly black and almost grey. For the
+    // "Wallpaper" theme they are rebuilt from the accent's hue at a lightness and
+    // saturation like the presets (Nord: 22% light, 16% saturated), so the shell
+    // picks up the wallpaper's colour instead of looking brown-black.
+    readonly property bool fromWallpaper: Settings.themeName === "Wallpaper" && Settings.wallpaperPalette
+    readonly property real tintHue: Qt.color(current.primary).hslHue
+    readonly property real tintSat: tintHue < 0 ? 0
+        : Math.max(0.14, Math.min(0.3, Qt.color(current.primary).hslSaturation * 0.35))
+    function tone(lightness) { return Qt.hsla(Math.max(0, tintHue), tintSat, lightness, 1) }
+
+    readonly property color baseSurface: fromWallpaper ? tone(0.17) : current.surface
+    readonly property color baseContainer: fromWallpaper ? tone(0.22) : current.surfaceContainer
+
+    readonly property color background: fromWallpaper ? baseSurface : current.background
+    readonly property color surface: baseSurface
     // Cards, pills and fields: pushed a little further from the surface for contrast.
-    readonly property color surfaceContainer: mix(current.surfaceContainer, current.onSurface, 0.06)
+    readonly property color surfaceContainer: mix(baseContainer, current.onSurface, 0.06)
     // Controls inside cards (dropdowns, chips, sliders) and hover backgrounds in menus.
-    readonly property color surfaceHigh: mix(current.surface, current.onSurface, 0.16)
+    readonly property color surfaceHigh: mix(baseSurface, current.onSurface, 0.16)
     // Darker than the surface: the settings sidebar.
-    readonly property color surfaceDim: mix(current.surface, "#000000", 0.4)
+    readonly property color surfaceDim: mix(baseSurface, "#000000", 0.4)
     // Window and popup borders.
-    readonly property color outline: mix(current.surface, current.onSurface, 0.2)
+    readonly property color outline: mix(baseSurface, current.onSurface, 0.2)
     // Hover background for buttons on the segmented and solid bar.
-    readonly property color hoverFill: mix(current.surface, current.primary, 0.24)
+    readonly property color hoverFill: mix(baseSurface, current.primary, 0.24)
     readonly property color primary: current.primary
     readonly property color onPrimaryColor: current.onPrimary
     readonly property color onSurfaceColor: current.onSurface
