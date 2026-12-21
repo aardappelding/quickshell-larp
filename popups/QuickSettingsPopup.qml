@@ -10,7 +10,9 @@ BarPopup {
     name: "quicksettings"
     side: "right"
     closeButton: false
-    popupWidth: 380
+    // Sized from its content (at least 380 wide), so nothing runs over the edge
+    // and it grows with the font from config/fonts.json.
+    popupWidth: Math.max(380, content.implicitWidth + 40)
     // Fits its content, so it grows when a Wi-Fi / Bluetooth list is open.
     popupHeight: content.implicitHeight + 40
 
@@ -70,12 +72,12 @@ BarPopup {
                         ? (Wifi.scanning ? "Scanning..." : "Wi-Fi networks")
                         : "Bluetooth devices"
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: true
                 }
                 Text {
                     text: "More settings"
                     color: Theme.primary
-                    font.family: "Fira Code"; font.pointSize: 8.5
+                    font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -4
                         cursorShape: Qt.PointingHandCursor
@@ -105,7 +107,7 @@ BarPopup {
                             : (!popup.btAdapter || !popup.btAdapter.enabled ? "Bluetooth is off."
                                : popup.btDevices.length === 0 ? "No paired devices. Pair one in Settings." : "")
                         color: Wifi.error !== "" && popup.expanded === "wifi" ? Theme.danger : Theme.onSurfaceVariantColor
-                        font.family: "Fira Code"; font.pointSize: 8.5
+                        font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                     }
 
                     // Wi-Fi rows
@@ -162,13 +164,13 @@ BarPopup {
                 Text {
                     text: ""
                     color: Theme.onSurfaceColor
-                    font.family: "Symbols Nerd Font"
+                    font.family: Fonts.iconFamily; font.pointSize: Qt.application.font.pointSize * Fonts.scale
                 }
                 Text {
                     Layout.fillWidth: true
                     text: "Power mode" + (Power.mode === "auto" ? (Power.onAC ? " · on charger" : " · on battery") : "")
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                 }
             }
             SegmentedControl {
@@ -188,7 +190,7 @@ BarPopup {
                 text: Power.error
                 color: Theme.danger
                 wrapMode: Text.Wrap
-                font.family: "Fira Code"; font.pointSize: 8
+                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
             }
         }
 

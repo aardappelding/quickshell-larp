@@ -41,7 +41,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: parent.modelData.label
                     color: parent.index === root.index ? Theme.onPrimaryColor : Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5; font.bold: parent.index === root.index
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: parent.index === root.index
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
                 MouseArea {

@@ -37,7 +37,7 @@ Page {
             text: Wifi.error
             color: Theme.danger
             wrapMode: Text.Wrap
-            font.family: "Fira Code"; font.pointSize: 9
+            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
         }
 
         ColumnLayout {
@@ -73,7 +73,7 @@ Page {
                             Text {
                                 text: SystemState.getWifiIcon(row.net.signal)
                                 color: row.net.active ? Theme.primary : Theme.onSurfaceColor
-                                font.family: "Symbols Nerd Font"; font.pointSize: 14
+                                font.family: Fonts.iconFamily; font.pointSize: 14 * Fonts.scale
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -83,20 +83,20 @@ Page {
                                     text: row.net.ssid
                                     elide: Text.ElideRight
                                     color: Theme.onSurfaceColor
-                                    font.family: "Fira Code"; font.pointSize: 10.5; font.bold: row.net.active
+                                    font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: row.net.active
                                 }
                                 Text {
                                     text: (row.net.active ? "Connected" : row.net.saved ? "Saved" : row.net.secure ? "Secured" : "Open")
                                         + " · " + row.net.signal + "%"
                                     color: Theme.onSurfaceVariantColor
-                                    font.family: "Fira Code"; font.pointSize: 8.5
+                                    font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                                 }
                             }
                             Text {
                                 visible: row.net.secure
                                 text: ""
                                 color: Theme.onSurfaceVariantColor
-                                font.family: "Symbols Nerd Font"; font.pointSize: 10
+                                font.family: Fonts.iconFamily; font.pointSize: 10 * Fonts.scale
                             }
                             Pill {
                                 visible: row.net.saved && !row.net.active
@@ -144,7 +144,7 @@ Page {
             Layout.fillWidth: true
             text: Network.wifiText + (Network.ethText !== "" ? "\n\n" + Network.ethText : "")
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
             lineHeight: 1.2
         }
 

@@ -36,8 +36,8 @@ Rectangle {
         Text {
             visible: root.icon !== ""
             text: root.icon
-            font.family: "Symbols Nerd Font"
-            font.pointSize: 14
+            font.family: Fonts.iconFamily
+            font.pointSize: 14 * Fonts.scale
             color: root.iconColor
         }
 
@@ -45,8 +45,8 @@ Rectangle {
             visible: root.text !== ""
             text: root.text
             textFormat: Text.PlainText
-            font.family: "Fira Code" 
-            font.pointSize: 12
+            font.family: Fonts.family 
+            font.pointSize: 12 * Fonts.scale
             color: root.textColor
         }
     }
@@ -91,7 +91,7 @@ Rectangle {
                     text: root.tooltipText
                     textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"
+                    font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
                 }
             }
         }

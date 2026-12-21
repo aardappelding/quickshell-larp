@@ -100,7 +100,7 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: root.info.icon
-                    font.family: "Symbols Nerd Font"; font.pointSize: 24
+                    font.family: Fonts.iconFamily; font.pointSize: 24 * Fonts.scale
                     color: Theme.danger
                 }
             }
@@ -109,14 +109,14 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.title
                 color: Theme.onSurfaceColor
-                font.family: "Fira Code"; font.pointSize: 16; font.bold: true
+                font.family: Fonts.family; font.pointSize: 16 * Fonts.scale; font.bold: true
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.body
                 color: Theme.onSurfaceVariantColor
-                font.family: "Fira Code"; font.pointSize: 10
+                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
             }
 
             Item { width: 1; height: 4 }
@@ -149,7 +149,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: btn.modelData.label
                             color: btn.active ? btn.modelData.onFill : Theme.onSurfaceColor
-                            font.family: "Fira Code"; font.pointSize: 11; font.bold: btn.active
+                            font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: btn.active
                         }
 
                         MouseArea {
@@ -168,7 +168,7 @@ PanelWindow {
                 text: "←/→ select · Enter confirm · Esc cancel"
                 color: Theme.onSurfaceVariantColor
                 opacity: 0.6
-                font.family: "Fira Code"; font.pointSize: 8
+                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
             }
         }
     }

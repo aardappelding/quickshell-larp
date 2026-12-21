@@ -7,8 +7,8 @@ import qs.widgets
 BarPopup {
     id: popup
     name: "calendar"
-    popupWidth: 380
-    popupHeight: 590
+    popupWidth: Math.round(380 * Fonts.scale)
+    popupHeight: Math.round(590 * Fonts.scale)
     radius: 16
     focusable: popup.shown && popup.editorOpen
 
@@ -271,7 +271,7 @@ BarPopup {
                 horizontalAlignment: Text.AlignHCenter
                 text: popup.monthNames[popup.viewMonth] + " " + popup.viewYear
                 color: Theme.onSurfaceColor
-                font.family: "Fira Code"; font.bold: true; font.pointSize: 12
+                font.family: Fonts.family; font.bold: true; font.pointSize: 12 * Fonts.scale
                 MouseArea { anchors.fill: parent; onClicked: popup.goToday() }
             }
             Pill { icon: "\uf054"; onClicked: popup.shiftMonth(1) }
@@ -282,7 +282,7 @@ BarPopup {
         GridLayout {
             Layout.fillWidth: true
             columns: 8; columnSpacing: 0; rowSpacing: 0
-            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter; text: "wk"; color: Theme.onSurfaceVariantColor; opacity: 0.6; font.family: "Fira Code"; font.pointSize: 9 }
+            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter; text: "wk"; color: Theme.onSurfaceVariantColor; opacity: 0.6; font.family: Fonts.family; font.pointSize: 9 * Fonts.scale }
             Repeater {
                 model: popup.dayNames
                 Text {
@@ -292,7 +292,7 @@ BarPopup {
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: index >= 5 ? Theme.primary : Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 9; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale; font.bold: true
                 }
             }
         }
@@ -333,8 +333,8 @@ BarPopup {
                     Text {
                         anchors.centerIn: parent
                         text: cell.isWeekNum ? popup.isoWeek(new Date(cell.date.getTime() + 86400000)) : cell.date.getDate()
-                        font.family: "Fira Code"
-                        font.pointSize: cell.isWeekNum ? 8 : 11
+                        font.family: Fonts.family
+                        font.pointSize: (cell.isWeekNum ? 8 : 11) * Fonts.scale
                         font.bold: cell.isToday || cell.isSelected
                         opacity: cell.isWeekNum ? 0.5 : cell.inMonth ? 1 : 0.35
                         color: cell.isToday ? Theme.onPrimaryColor : cell.isWeekNum ? Theme.onSurfaceVariantColor : Theme.onSurfaceColor
@@ -388,7 +388,7 @@ BarPopup {
                     text: Qt.formatDate(popup.selectedDate, "ddd d MMM")
                         + (Calendar.loading ? " · syncing..." : "")
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 10; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
                 }
 
                 Pill {
@@ -403,7 +403,7 @@ BarPopup {
                 Layout.fillWidth: true
                 text: Calendar.lastError
                 color: Theme.primary
-                font.family: "Fira Code"; font.pointSize: 9
+                font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                 wrapMode: Text.Wrap
             }
 
@@ -421,7 +421,7 @@ BarPopup {
                     text: "No events"
                     color: Theme.onSurfaceVariantColor
                     opacity: 0.6
-                    font.family: "Fira Code"; font.pointSize: 10
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
                 }
 
                 delegate: Rectangle {
@@ -455,7 +455,7 @@ BarPopup {
                             Layout.fillWidth: true
                             text: modelData.summary
                             color: Theme.onSurfaceColor
-                            font.family: "Fira Code"; font.pointSize: 10.5; font.bold: true
+                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: true
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -466,7 +466,7 @@ BarPopup {
                             Layout.fillWidth: true
                             text: "\uf3c5 " + modelData.location
                             color: Theme.onSurfaceVariantColor
-                            font.family: "Fira Code"; font.pointSize: 9
+                            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                             elide: Text.ElideRight
                         }
 
@@ -481,7 +481,7 @@ BarPopup {
                                     : "\uf017 " + modelData.start.slice(11, 16) + " - " + modelData.end.slice(11, 16))
                                     + (modelData.recurringEventId || modelData.recurrence ? "  \uf01e" : "")
                                 color: Theme.onSurfaceVariantColor
-                                font.family: "Fira Code"; font.pointSize: 9.5
+                                font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                                 elide: Text.ElideRight
                             }
 
@@ -517,7 +517,7 @@ BarPopup {
                     Layout.fillWidth: true
                     text: popup.editingEventId === "" ? "New event" : "Edit event"
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 10; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
                 }
 
                 Pill {
@@ -548,7 +548,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: startInput
                     Keys.onReturnPressed: popup.saveEvent()
@@ -581,7 +581,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         KeyNavigation.tab: endInput
                         Keys.onReturnPressed: popup.saveEvent()
@@ -601,7 +601,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         KeyNavigation.tab: locationInput
                         Keys.onReturnPressed: popup.saveEvent()
@@ -644,7 +644,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                         inputMethodHints: Qt.ImhDigitsOnly
                         clip: true
                         Keys.onReturnPressed: popup.saveEvent()
@@ -673,7 +673,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         Keys.onReturnPressed: popup.saveEvent()
                         Keys.onEscapePressed: popup.editorOpen = false
@@ -737,7 +737,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: descInput
                     Keys.onReturnPressed: popup.saveEvent()
@@ -766,7 +766,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: titleInput
                     Keys.onReturnPressed: popup.saveEvent()

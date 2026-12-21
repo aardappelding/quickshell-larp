@@ -114,6 +114,7 @@ Scope {
                 username: Profile.username
                 use24h: Settings.use24h
                 accent: Theme.primary
+                fontFamily: Fonts.lockFamily
                 busy: root.busy
                 busyText: "Unlocking"
                 message: root.message

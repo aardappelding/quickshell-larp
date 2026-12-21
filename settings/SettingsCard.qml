@@ -22,7 +22,7 @@ Rectangle {
             visible: root.title !== ""
             text: root.title
             color: Theme.onSurfaceColor
-            font.family: "Fira Code"; font.pointSize: 13; font.bold: true
+            font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.bold: true
         }
     }
 }

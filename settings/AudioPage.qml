@@ -24,7 +24,7 @@ Page {
         Text {
             text: vr.muted ? "󰖁" : "󰕾"
             color: vr.muted ? Theme.danger : Theme.onSurfaceColor
-            font.family: "Symbols Nerd Font"; font.pointSize: 13
+            font.family: Fonts.iconFamily; font.pointSize: 13 * Fonts.scale
             MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: vr.muteClicked() }
         }
         ThemedSlider {
@@ -39,7 +39,7 @@ Page {
             horizontalAlignment: Text.AlignRight
             text: Math.round(slider.value) + "%"
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         }
     }
 
@@ -94,7 +94,7 @@ Page {
             visible: Audio.streams.length === 0
             text: "No apps are playing sound."
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         }
 
         Repeater {
@@ -109,7 +109,7 @@ Page {
                     text: stream.modelData.app + (stream.modelData.title ? " · " + stream.modelData.title : "")
                     elide: Text.ElideRight
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 10
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
                 }
                 VolumeRow {
                     value: stream.modelData.volume

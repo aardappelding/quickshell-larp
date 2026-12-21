@@ -31,7 +31,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.icon
             color: root.fg
-            font.family: "Symbols Nerd Font"; font.pointSize: 14
+            font.family: Fonts.iconFamily; font.pointSize: 14 * Fonts.scale
         }
         Column {
             anchors.left: iconText.right; anchors.leftMargin: 10
@@ -41,7 +41,7 @@ Rectangle {
                 width: parent.width
                 text: root.label
                 color: root.fg
-                font.family: "Fira Code"; font.pointSize: 10; font.bold: true
+                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
                 elide: Text.ElideRight
             }
             Text {
@@ -50,7 +50,7 @@ Rectangle {
                 text: root.sublabel
                 color: root.fg
                 opacity: 0.8
-                font.family: "Fira Code"; font.pointSize: 8
+                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
                 elide: Text.ElideRight
             }
         }
@@ -86,7 +86,7 @@ Rectangle {
             anchors.centerIn: parent
             text: ""
             color: root.fg
-            font.family: "Symbols Nerd Font"; font.pointSize: 9
+            font.family: Fonts.iconFamily; font.pointSize: 9 * Fonts.scale
             rotation: root.expanded ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: 180 } }
         }

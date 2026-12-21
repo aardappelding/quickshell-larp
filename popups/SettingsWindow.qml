@@ -105,7 +105,7 @@ PanelWindow {
                         leftPadding: 6
                         text: "Settings"
                         color: Theme.onSurfaceColor
-                        font.family: "Red Hat Display"; font.pointSize: 20; font.weight: Font.DemiBold
+                        font.family: "Red Hat Display"; font.pointSize: 20 * Fonts.scale; font.weight: Font.DemiBold
                     }
                     Rectangle {
                         width: 38; height: 38; radius: 19
@@ -114,7 +114,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "✕"
                             color: closeArea.containsMouse ? Theme.surface : Theme.onSurfaceColor
-                            font.pointSize: 11
+                            font.pointSize: 11 * Fonts.scale
                         }
                         MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: Popups.close() }
                     }

@@ -8,7 +8,7 @@ RowLayout {
     Text {
         text: SystemState.isMuted ? "" : ""
         color: SystemState.isMuted ? Theme.danger : Theme.onSurfaceColor
-        font.family: "Symbols Nerd Font"
+        font.family: Fonts.iconFamily; font.pointSize: Qt.application.font.pointSize * Fonts.scale
     }
     ThemedSlider {
         id: volSlider

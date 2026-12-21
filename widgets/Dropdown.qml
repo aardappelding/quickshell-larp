@@ -44,7 +44,7 @@ Rectangle {
         open = true;
     }
 
-    TextMetrics { id: metrics; font.family: "Fira Code"; font.pointSize: 9.5 }
+    TextMetrics { id: metrics; font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale }
 
     Row {
         id: row
@@ -54,7 +54,7 @@ Rectangle {
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.icon
-            font.family: "Symbols Nerd Font"; font.pointSize: 11
+            font.family: Fonts.iconFamily; font.pointSize: 11 * Fonts.scale
             color: Theme.primary
         }
         Text {
@@ -63,13 +63,13 @@ Rectangle {
             elide: Text.ElideRight
             text: root.text
             textFormat: Text.PlainText
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
             color: Theme.onSurfaceColor
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: "" // chevron
-            font.family: "Symbols Nerd Font"; font.pointSize: 7
+            font.family: Fonts.iconFamily; font.pointSize: 7 * Fonts.scale
             color: Theme.onSurfaceVariantColor
             rotation: root.open ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: 150 } }
@@ -138,7 +138,7 @@ Rectangle {
                             x: 12
                             text: option.modelData.label
                             textFormat: Text.PlainText
-                            font.family: "Fira Code"; font.pointSize: 9.5
+                            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                             color: option.current ? Theme.onPrimaryColor : Theme.onSurfaceColor
                         }
 

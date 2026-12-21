@@ -103,13 +103,13 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 text: card.n.appName || "Notification"
                                 color: Theme.onSurfaceVariantColor
-                                font.family: "Fira Code"; font.pointSize: 8.5
+                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                                 elide: Text.ElideRight
                             }
                             Text {
                                 text: "✕"
                                 color: closeArea.containsMouse ? Theme.danger : Theme.onSurfaceVariantColor
-                                font.pointSize: 9
+                                font.pointSize: 9 * Fonts.scale
                                 MouseArea {
                                     id: closeArea
                                     anchors.fill: parent; anchors.margins: -6
@@ -122,7 +122,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: card.n.summary
                             color: Theme.onSurfaceColor
-                            font.family: "Fira Code"; font.pointSize: 10.5; font.bold: true
+                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: true
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -134,7 +134,7 @@ PanelWindow {
                             textFormat: Text.StyledText
                             color: Theme.onSurfaceColor
                             opacity: 0.85
-                            font.family: "Fira Code"; font.pointSize: 9.5
+                            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                             wrapMode: Text.Wrap
                             maximumLineCount: 5
                             elide: Text.ElideRight

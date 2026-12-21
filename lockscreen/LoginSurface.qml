@@ -28,7 +28,7 @@ Item {
     // Enter (or the arrow) on an empty password: scan the fingerprint again.
     signal fingerprintRequested()
 
-    readonly property string fontFamily: "Red Hat Display"
+    property string fontFamily: "Red Hat Display"
 
     function showLogin() {
         loginShown = true;

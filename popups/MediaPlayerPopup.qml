@@ -11,8 +11,8 @@ BarPopup {
     id: popup
     name: "mediaplayer"
     side: "right"
-    popupWidth: 380
-    popupHeight: 420
+    popupWidth: Math.round(380 * Fonts.scale)
+    popupHeight: Math.round(420 * Fonts.scale)
     readonly property var player: Media.active
 
     Text {
@@ -20,7 +20,7 @@ BarPopup {
         visible: popup.player === null
         text: "Nothing is playing"
         color: Theme.onSurfaceColor
-        font.family: "Fira Code"
+        font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
     }
 
     ColumnLayout {
@@ -54,7 +54,7 @@ BarPopup {
             Text {
                 anchors.centerIn: parent
                 visible: art.status !== Image.Ready
-                text: ""; font.family: "Symbols Nerd Font"; font.pointSize: 32
+                text: ""; font.family: Fonts.iconFamily; font.pointSize: 32 * Fonts.scale
                 color: Theme.primary
             }
             Image {
@@ -70,13 +70,13 @@ BarPopup {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
             text: popup.player ? (popup.player.trackTitle || "Unknown Title") : ""
             textFormat: Text.PlainText; elide: Text.ElideRight
-            color: Theme.onSurfaceColor; font.family: "Fira Code"; font.bold: true; font.pointSize: 12
+            color: Theme.onSurfaceColor; font.family: Fonts.family; font.bold: true; font.pointSize: 12 * Fonts.scale
         }
         Text {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
             text: popup.player ? (popup.player.trackArtist || popup.player.identity) : ""
             textFormat: Text.PlainText; elide: Text.ElideRight
-            color: Theme.onSurfaceVariantColor; font.family: "Fira Code"; font.pointSize: 10
+            color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
         }
 
         SeekBar { Layout.fillWidth: true; player: popup.player; active: popup.shown }
@@ -110,7 +110,7 @@ BarPopup {
         // Volume of the player itself
         RowLayout {
             opacity: popup.player !== null && popup.player.volumeSupported ? 1 : 0.35
-            Text { text: ""; color: Theme.onSurfaceColor; font.family: "Symbols Nerd Font" }
+            Text { text: ""; color: Theme.onSurfaceColor; font.family: Fonts.iconFamily; font.pointSize: Qt.application.font.pointSize * Fonts.scale }
             ThemedSlider {
                 id: vol
                 Layout.fillWidth: true; from: 0; to: 1

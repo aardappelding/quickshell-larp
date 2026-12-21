@@ -25,12 +25,12 @@ Flickable {
             Text {
                 text: root.title
                 color: Theme.onSurfaceColor
-                font.family: "Fira Code"; font.pointSize: 17; font.bold: true
+                font.family: Fonts.family; font.pointSize: 17 * Fonts.scale; font.bold: true
             }
             Text {
                 text: root.subtitle
                 color: Theme.onSurfaceVariantColor
-                font.family: "Fira Code"; font.pointSize: 10
+                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
             }
         }
     }

@@ -39,7 +39,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: (root.leftIcon !== "" ? root.leftIcon + "  " : "") + root.leftText
         color: root.rightSelected ? Theme.onSurfaceVariantColor : Theme.onPrimaryColor
-        font.family: "Fira Code"; font.pointSize: 9.5
+        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         Behavior on color { ColorAnimation { duration: 180 } }
     }
 
@@ -51,7 +51,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: (root.rightIcon !== "" ? root.rightIcon + "  " : "") + root.rightText
         color: root.rightSelected ? Theme.onPrimaryColor : Theme.onSurfaceVariantColor
-        font.family: "Fira Code"; font.pointSize: 9.5
+        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         Behavior on color { ColorAnimation { duration: 180 } }
     }
 

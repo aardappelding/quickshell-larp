@@ -90,7 +90,7 @@ Scope {
                     Text {
                         anchors.centerIn: parent
                         text: ""
-                        font.family: "Symbols Nerd Font"; font.pointSize: 24
+                        font.family: Fonts.iconFamily; font.pointSize: 24 * Fonts.scale
                         color: Theme.primary
                     }
                 }
@@ -99,7 +99,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Authentication required"
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 15; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.bold: true
                 }
 
                 Text {
@@ -108,14 +108,14 @@ Scope {
                     wrapMode: Text.Wrap
                     text: root.flow ? root.flow.message : ""
                     color: Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 10
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "as " + Profile.username
                     color: Theme.onSurfaceVariantColor; opacity: 0.7
-                    font.family: "Fira Code"; font.pointSize: 9
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                 }
 
                 // Password field
@@ -137,7 +137,7 @@ Scope {
                         focus: true
                         color: Theme.onSurfaceColor
                         selectionColor: Theme.primary
-                        font.family: "Fira Code"; font.pointSize: 11
+                        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale
                         clip: true
                         onAccepted: root.submit()
                         Keys.onEscapePressed: root.cancel()
@@ -166,7 +166,7 @@ Scope {
                         : root.busy ? "Checking…"
                         : root.flow ? root.flow.supplementaryMessage : ""
                     color: root.error !== "" || (root.flow && root.flow.supplementaryIsError) ? Theme.danger : Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 9
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                 }
 
                 Row {
@@ -190,7 +190,7 @@ Scope {
                                 anchors.centerIn: parent
                                 text: btn.modelData.label
                                 color: btn.modelData.primary ? Theme.onPrimaryColor : Theme.onSurfaceColor
-                                font.family: "Fira Code"; font.pointSize: 11; font.bold: btn.modelData.primary
+                                font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: btn.modelData.primary
                             }
                             MouseArea {
                                 id: hover
@@ -207,7 +207,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Enter authenticate · Esc cancel"
                     color: Theme.onSurfaceVariantColor; opacity: 0.6
-                    font.family: "Fira Code"; font.pointSize: 8
+                    font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
                 }
             }
         }

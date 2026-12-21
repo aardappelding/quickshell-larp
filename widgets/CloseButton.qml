@@ -8,7 +8,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: "\u2715"
-        font.pointSize: 11
+        font.pointSize: 11 * Fonts.scale
         color: area.containsMouse ? Theme.surface : Theme.onSurfaceColor
     }
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: Popups.close() }

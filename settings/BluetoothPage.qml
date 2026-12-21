@@ -34,7 +34,7 @@ Page {
             visible: !page.adapter
             text: "No Bluetooth adapter found. Is bluetoothd running?"
             color: Theme.danger
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         }
 
         SettingsItem {
@@ -66,7 +66,7 @@ Page {
             visible: page.devices.length === 0
             text: "No devices yet. Turn on search to find some."
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 9.5
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
         }
 
         Repeater {
@@ -82,7 +82,7 @@ Page {
                 Text {
                     text: page.deviceIcon(row.dev.icon)
                     color: row.dev.connected ? Theme.primary : Theme.onSurfaceColor
-                    font.family: "Symbols Nerd Font"; font.pointSize: 15
+                    font.family: Fonts.iconFamily; font.pointSize: 15 * Fonts.scale
                     Layout.preferredWidth: 24
                     horizontalAlignment: Text.AlignHCenter
                 }
@@ -94,13 +94,13 @@ Page {
                         text: row.dev.name || row.dev.address
                         elide: Text.ElideRight
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 10.5; font.bold: row.dev.connected
+                        font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: row.dev.connected
                     }
                     Text {
                         text: (row.dev.pairing ? "Pairing..." : row.dev.connected ? "Connected" : row.dev.paired ? "Paired" : "Not paired")
                             + (row.dev.batteryAvailable ? " · " + Math.round(row.dev.battery * 100) + "% battery" : "")
                         color: Theme.onSurfaceVariantColor
-                        font.family: "Fira Code"; font.pointSize: 8.5
+                        font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                     }
                 }
                 Pill {

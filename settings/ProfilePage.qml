@@ -43,7 +43,7 @@ Page {
                     visible: face.status !== Image.Ready
                     text: Profile.username.charAt(0).toUpperCase()
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 32; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 32 * Fonts.scale; font.bold: true
                 }
             }
 
@@ -53,14 +53,14 @@ Page {
                 Text {
                     text: Profile.username
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 15; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.bold: true
                 }
                 Text {
                     Layout.fillWidth: true
                     text: "Saved as ~/.face (cropped to a square)."
                     color: Theme.onSurfaceVariantColor
                     wrapMode: Text.Wrap
-                    font.family: "Fira Code"; font.pointSize: 9
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                 }
                 Pill {
                     Layout.topMargin: 4
@@ -74,7 +74,7 @@ Page {
                     text: Profile.error
                     color: Theme.danger
                     wrapMode: Text.Wrap
-                    font.family: "Fira Code"; font.pointSize: 9
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                 }
             }
         }
@@ -87,7 +87,7 @@ Page {
             Layout.fillWidth: true
             text: "Or use one of your wallpapers."
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 9
+            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
         }
 
         Flow {
@@ -139,7 +139,7 @@ Page {
                 Text {
                     text: "󰈷"
                     color: Theme.primary
-                    font.family: "Symbols Nerd Font"; font.pointSize: 13
+                    font.family: Fonts.iconFamily; font.pointSize: 13 * Fonts.scale
                 }
                 Pill {
                     icon: "\uf1f8"; text: "Delete"
@@ -181,7 +181,7 @@ Page {
                         anchors.centerIn: parent
                         text: "󰈷"
                         color: Theme.primary
-                        font.family: "Symbols Nerd Font"; font.pointSize: 20
+                        font.family: Fonts.iconFamily; font.pointSize: 20 * Fonts.scale
                         SequentialAnimation on opacity {
                             running: Fingerprint.enrolling !== ""
                             loops: Animation.Infinite
@@ -196,12 +196,12 @@ Page {
                     Text {
                         text: "Adding " + Fingerprint.label(Fingerprint.enrolling).toLowerCase()
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 11; font.bold: true
+                        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: true
                     }
                     Text {
                         text: Fingerprint.status
                         color: Fingerprint.statusIsError ? Theme.danger : Theme.onSurfaceVariantColor
-                        font.family: "Fira Code"; font.pointSize: 9
+                        font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                     }
                 }
                 Pill { text: "Cancel"; onClicked: Fingerprint.cancel() }
@@ -223,7 +223,7 @@ Page {
                 visible: Fingerprint.stages > 0
                 text: Fingerprint.passed + " of " + Fingerprint.stages + " touches"
                 color: Theme.onSurfaceVariantColor
-                font.family: "Fira Code"; font.pointSize: 8
+                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
             }
         }
 
@@ -232,7 +232,7 @@ Page {
             visible: Fingerprint.enrolling === "" && Fingerprint.status !== ""
             text: Fingerprint.status
             color: Fingerprint.statusIsError ? Theme.danger : Theme.primary
-            font.family: "Fira Code"; font.pointSize: 9
+            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
         }
     }
 
@@ -247,7 +247,7 @@ Page {
             Text {
                 text: Profile.greeterInstalled ? "" : ""
                 color: Profile.greeterInstalled ? Theme.primary : Theme.onSurfaceVariantColor
-                font.family: "Symbols Nerd Font"; font.pointSize: 13
+                font.family: Fonts.iconFamily; font.pointSize: 13 * Fonts.scale
             }
         }
         SettingsItem {

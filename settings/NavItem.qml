@@ -24,14 +24,14 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: root.icon
         color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
-        font.family: "Symbols Nerd Font"; font.pointSize: 13
+        font.family: Fonts.iconFamily; font.pointSize: 13 * Fonts.scale
     }
     Text {
         anchors.left: iconText.right; anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
         color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
-        font.family: "Fira Code"; font.pointSize: 11
+        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale
     }
     MouseArea {
         id: area

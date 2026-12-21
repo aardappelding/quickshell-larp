@@ -19,7 +19,7 @@ RowLayout {
             Layout.fillWidth: true
             text: root.title
             color: Theme.onSurfaceColor
-            font.family: "Fira Code"; font.pointSize: 10.5
+            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale
             elide: Text.ElideRight
         }
         Text {
@@ -27,7 +27,7 @@ RowLayout {
             visible: root.description !== ""
             text: root.description
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 8.5
+            font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
             wrapMode: Text.Wrap
         }
     }

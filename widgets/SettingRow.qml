@@ -11,7 +11,7 @@ RowLayout {
         Layout.fillWidth: true
         text: parent.label
         color: Theme.onSurfaceColor
-        font.family: "Fira Code"
-        font.pointSize: 11
+        font.family: Fonts.family
+        font.pointSize: 11 * Fonts.scale
     }
 }

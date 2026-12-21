@@ -64,12 +64,12 @@ Page {
                 Text {
                     text: "Quickshell LARP"
                     color: Theme.onSurfaceColor
-                    font.family: "Red Hat Display"; font.pointSize: 18; font.weight: Font.Bold
+                    font.family: "Red Hat Display"; font.pointSize: 18 * Fonts.scale; font.weight: Font.Bold
                 }
                 Text {
                     text: "A Quickshell desktop for SwayFX, made by Leon"
                     color: Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                 }
                 RowLayout {
                     Layout.topMargin: 6
@@ -82,7 +82,7 @@ Page {
                     Text {
                         text: page.repoLabel
                         color: Theme.primary
-                        font.family: "Fira Code"; font.pointSize: 9
+                        font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                         font.underline: linkArea.containsMouse
                         MouseArea {
                             id: linkArea
@@ -131,19 +131,19 @@ Page {
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData.icon
                         color: Theme.primary
-                        font.family: "Symbols Nerd Font"; font.pointSize: 11
+                        font.family: Fonts.iconFamily; font.pointSize: 11 * Fonts.scale
                     }
                     Text {
                         Layout.preferredWidth: 110
                         text: modelData.label
                         color: Theme.onSurfaceVariantColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                     }
                     Text {
                         Layout.fillWidth: true
                         text: modelData.value || "…"
                         color: Theme.onSurfaceColor
-                        font.family: "Fira Code"; font.pointSize: 9.5
+                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                         elide: Text.ElideRight
                     }
                 }
@@ -170,13 +170,13 @@ Page {
                     Layout.preferredWidth: 142
                     text: modelData.label
                     color: Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                 }
                 Text {
                     Layout.fillWidth: true
                     text: modelData.value || "…"
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 9.5
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
                 }
             }
         }

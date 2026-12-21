@@ -25,7 +25,7 @@ Rectangle {
         color: Theme.onSurfaceColor
         selectionColor: Theme.primary
         selectedTextColor: Theme.onPrimaryColor
-        font.family: "Fira Code"; font.pointSize: 10
+        font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
         clip: true
         onAccepted: root.accepted()
 

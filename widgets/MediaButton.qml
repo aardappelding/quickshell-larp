@@ -16,8 +16,8 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: root.icon
-        font.family: "Symbols Nerd Font"
-        font.pointSize: 13
+        font.family: Fonts.iconFamily
+        font.pointSize: 13 * Fonts.scale
         color: root.highlighted ? Theme.onPrimaryColor : Theme.onSurfaceColor
     }
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }

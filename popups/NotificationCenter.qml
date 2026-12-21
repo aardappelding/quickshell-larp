@@ -56,7 +56,7 @@ BarPopup {
                 Layout.fillWidth: true
                 text: "Notifications"
                 color: Theme.onSurfaceColor
-                font.family: "Fira Code"; font.pointSize: 13; font.bold: true
+                font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.bold: true
             }
             Pill {
                 visible: Notifs.history.length > 0
@@ -72,7 +72,7 @@ BarPopup {
             Text {
                 text: Settings.notifDnd ? "" : ""
                 color: Settings.notifDnd ? Theme.onSurfaceVariantColor : Theme.primary
-                font.family: "Symbols Nerd Font"; font.pointSize: 12
+                font.family: Fonts.iconFamily; font.pointSize: 12 * Fonts.scale
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -80,12 +80,12 @@ BarPopup {
                 Text {
                     text: "Do not disturb"
                     color: Theme.onSurfaceColor
-                    font.family: "Fira Code"; font.pointSize: 10
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
                 }
                 Text {
                     text: Settings.notifDnd ? "Only urgent ones pop up; the rest wait here." : "Notifications pop up on screen."
                     color: Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 8
+                    font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
                 }
             }
             ToggleSwitch {
@@ -109,13 +109,13 @@ BarPopup {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "\udb80\udc9c" // bell-outline
                     color: Theme.onSurfaceVariantColor; opacity: 0.5
-                    font.family: "Symbols Nerd Font"; font.pointSize: 36
+                    font.family: Fonts.iconFamily; font.pointSize: 36 * Fonts.scale
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "No notifications"
                     color: Theme.onSurfaceVariantColor
-                    font.family: "Fira Code"; font.pointSize: 10
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
                 }
             }
         }
@@ -156,13 +156,13 @@ BarPopup {
                                 Layout.fillWidth: true
                                 text: group.modelData.app + (group.modelData.items.length > 1 ? "  ·  " + group.modelData.items.length : "")
                                 color: Theme.onSurfaceVariantColor
-                                font.family: "Fira Code"; font.pointSize: 8.5; font.bold: true
+                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale; font.bold: true
                                 elide: Text.ElideRight
                             }
                             Text {
                                 text: "Clear"
                                 color: clearGroup.containsMouse ? Theme.danger : Theme.onSurfaceVariantColor
-                                font.family: "Fira Code"; font.pointSize: 8.5
+                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
                                 MouseArea {
                                     id: clearGroup
                                     anchors.fill: parent; anchors.margins: -6
@@ -244,7 +244,7 @@ BarPopup {
                                                 Layout.fillWidth: true
                                                 text: card.n.summary
                                                 color: Theme.onSurfaceColor
-                                                font.family: "Fira Code"; font.pointSize: 10; font.bold: true
+                                                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
                                                 wrapMode: Text.Wrap
                                                 maximumLineCount: 2
                                                 elide: Text.ElideRight
@@ -252,12 +252,12 @@ BarPopup {
                                             Text {
                                                 text: popup.ago(card.n)
                                                 color: Theme.onSurfaceVariantColor
-                                                font.family: "Fira Code"; font.pointSize: 8
+                                                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
                                             }
                                             Text {
                                                 text: "✕"
                                                 color: closeArea.containsMouse ? Theme.danger : Theme.onSurfaceVariantColor
-                                                font.pointSize: 9
+                                                font.pointSize: 9 * Fonts.scale
                                                 MouseArea {
                                                     id: closeArea
                                                     anchors.fill: parent; anchors.margins: -6
@@ -274,7 +274,7 @@ BarPopup {
                                             textFormat: Text.StyledText
                                             color: Theme.onSurfaceColor
                                             opacity: 0.85
-                                            font.family: "Fira Code"; font.pointSize: 9
+                                            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
                                             wrapMode: Text.Wrap
                                             maximumLineCount: 4
                                             elide: Text.ElideRight

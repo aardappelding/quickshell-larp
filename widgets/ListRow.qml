@@ -25,7 +25,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: root.icon
         color: root.highlighted ? Theme.primary : Theme.onSurfaceColor
-        font.family: "Symbols Nerd Font"; font.pointSize: 12
+        font.family: Fonts.iconFamily; font.pointSize: 12 * Fonts.scale
     }
     Column {
         anchors.left: iconText.right; anchors.leftMargin: 10
@@ -36,14 +36,14 @@ Rectangle {
             text: root.title
             elide: Text.ElideRight
             color: Theme.onSurfaceColor
-            font.family: "Fira Code"; font.pointSize: 9.5; font.bold: root.highlighted
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: root.highlighted
         }
         Text {
             width: parent.width
             text: root.subtitle
             elide: Text.ElideRight
             color: Theme.onSurfaceVariantColor
-            font.family: "Fira Code"; font.pointSize: 7.5
+            font.family: Fonts.family; font.pointSize: 7.5 * Fonts.scale
         }
     }
     Text {
@@ -52,7 +52,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: root.trailing
         color: Theme.onSurfaceVariantColor
-        font.family: "Symbols Nerd Font"; font.pointSize: 9
+        font.family: Fonts.iconFamily; font.pointSize: 9 * Fonts.scale
     }
     MouseArea {
         id: area

@@ -46,7 +46,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: (parent.index + 1).toString()
                     color: parent.isActive ? Theme.onPrimaryColor : Theme.onSurfaceColor
-                    font.family: "Fira Code"
+                    font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
                     font.bold: true
                     Behavior on color { ColorAnimation { duration: 300 } }
                 }
