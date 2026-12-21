@@ -133,6 +133,8 @@ Page {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: mon.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        // Keep the drag: otherwise the page scrolls and takes the mouse away.
+                        preventStealing: true
                         property point start
                         onPressed: ev => { start = mapToItem(canvas, ev.x, ev.y); page.selectedId = mon.modelData.id; }
                         onPositionChanged: ev => {
@@ -140,10 +142,13 @@ Page {
                             const p = mapToItem(canvas, ev.x, ev.y);
                             if (!mon.dragging && Math.hypot(p.x - start.x, p.y - start.y) < 5) return;
                             mon.dragging = true;
+                            page.interactive = false;
                             mon.dx = p.x - start.x;
                             mon.dy = p.y - start.y;
                         }
+                        onCanceled: { mon.dragging = false; mon.dx = 0; mon.dy = 0; page.interactive = true; }
                         onReleased: {
+                            page.interactive = true;
                             if (!mon.dragging) return;
                             const r = canvas.rects.map(x => Object.assign({}, x));
                             const me = r.find(x => x.id === mon.modelData.id);
