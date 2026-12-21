@@ -11,6 +11,9 @@ Rectangle {
     radius: Style.r(height / 2)
     property bool flat: false
     color: flat ? "transparent" : Style.panel(Theme.surfaceContainer)
+    // The same outline as the popups.
+    border.width: 2
+    border.color: flat ? "transparent" : Theme.outline
 
     property int activeNum: I3.focusedWorkspace ? I3.focusedWorkspace.number : 1
 

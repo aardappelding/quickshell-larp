@@ -20,14 +20,16 @@ PanelWindow {
     readonly property bool atRight: pos.endsWith("right")
 
     screen: bar.screen
-    visible: Notifs.popups.length > 0
+    // Hidden while a dynamic island is out: the island is drawn by the bar, under
+    // this layer, so toasts would float between it and the popup content.
+    visible: Notifs.popups.length > 0 && Popups.islands.length === 0
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-notifications"
 
     anchors { top: atTop; bottom: !atTop; left: atLeft; right: atRight }
-    margins { top: bar.height + 8; bottom: Style.margin + 6; left: Style.margin + 6; right: Style.margin + 6 }
+    margins { top: bar.barHeight + 8; bottom: Style.margin + 6; left: Style.margin + 6; right: Style.margin + 6 }
     implicitWidth: 380
     implicitHeight: Math.max(1, column.implicitHeight)
 

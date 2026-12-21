@@ -15,7 +15,21 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: row.implicitWidth
     radius: Style.r(height / 2)
-    color: flat ? "transparent" : Style.panel(Theme.surfaceContainer)
+    // Joined to a dynamic island: the bar draws this pill and the popup as
+    // one shape, so the pill's own background steps aside.
+    readonly property var attach: Popups.attachFor("pills", root)
+    color: flat || attach ? "transparent" : Style.panel(Theme.surfaceContainer)
+    // In the bar: the same outline as the popups.
+    border.width: 2
+    border.color: flat || attach || hoveredHalf !== 0 ? "transparent" : Theme.outline
+
+    // The clock opens the calendar and the launcher, the bell the notification
+    // center; their islands hang from this whole pill.
+    Component.onCompleted: {
+        Popups.register("calendar", clock, root);
+        Popups.register("launcher", clock, root);
+        Popups.register("notifications", bell, root);
+    }
 
     Row {
         id: row

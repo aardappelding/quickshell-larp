@@ -26,6 +26,8 @@ PACKAGES=(
     quickshell swayfx
     # wallpaper and colours
     awww matugen ImageMagick
+    # app launcher: icons and clipboard history
+    papirus-icon-theme cliphist wl-clipboard
     # system info, network, bluetooth, audio, brightness
     iproute2 NetworkManager network-manager-applet bluez pulseaudio-utils brightnessctl
     # notifications, dialogs, links, screenshots in README
@@ -170,6 +172,9 @@ bindsym \$mod+t exec qs ipc call themeswitcher toggle
 bindsym \$mod+s exec qs ipc call settings toggle
 bindsym \$mod+l exec qs ipc call lock lock
 bindsym \$mod+n exec qs ipc call notifications toggle
+# App launcher (replaces rofi / wofi on Super+D)
+set \$menu qs ipc call launcher toggle
+bindsym \$mod+d exec qs ipc call launcher toggle
 bindsym \$mod+k exec qs ipc call quicksettings toggleBluetooth
 bindsym XF86AudioPlay exec qs ipc call mediaplayer playPause
 bindsym XF86AudioNext exec qs ipc call mediaplayer next
@@ -188,7 +193,7 @@ elif grep -qE "^[[:space:]]*exec(_always)?[[:space:]]+(qs|quickshell)\b" "$SWAY_
     ok "sway already starts Quickshell; not touching it (see README for the keybinds)"
 else
     # Lines that would clash with the new block
-    clashes=$(grep -nE '^[[:space:]]*bindsym[[:space:]]+(--[a-z-]+[[:space:]]+)*\$mod\+(c|p|t|s|l|n|k)[[:space:]]' "$SWAY_CONFIG" || true)
+    clashes=$(grep -nE '^[[:space:]]*bindsym[[:space:]]+(--[a-z-]+[[:space:]]+)*\$mod\+(c|p|t|s|l|n|k|d)[[:space:]]' "$SWAY_CONFIG" || true)
     bars=$(grep -nE '^[[:space:]]*bar[[:space:]]*\{|^[[:space:]]*output[[:space:]]+\S+[[:space:]]+(bg|background)[[:space:]]' "$SWAY_CONFIG" || true)
     if ask "Add Quickshell's autostart and keybinds to your sway config? (a backup is made)" y; then
         run cp "$SWAY_CONFIG" "$SWAY_CONFIG.bak-$STAMP"

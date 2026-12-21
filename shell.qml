@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus-Dark
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -23,6 +24,14 @@ ShellRoot {
     Lock {}
     PowerConfirm { bar: topBar }
     PolkitDialog { bar: topBar }
+    Launcher { id: launcher; bar: topBar }
+
+    // App launcher: qs ipc call launcher toggle | open <apps|windows|clipboard>
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { Popups.current === "launcher" ? Popups.close() : launcher.open("apps") }
+        function open(tab: string): void { launcher.open(tab) }
+    }
 
     // --- Keybind entry points: qs ipc call <target> <function> ---
     IpcHandler {

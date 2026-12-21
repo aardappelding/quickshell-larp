@@ -35,6 +35,9 @@ Singleton {
     property alias lockClockStyle: data.lockClockStyle
     property alias lockClockPosition: data.lockClockPosition
     property alias lockLoginPosition: data.lockLoginPosition
+    property alias launcherPins: data.launcherPins
+    property alias dynamicIsland: data.dynamicIsland
+    property alias launcherUsage: data.launcherUsage
 
     FileView {
         path: Quickshell.statePath("settings.json")
@@ -85,6 +88,11 @@ Singleton {
             property string lockClockStyle: "large"
             property string lockClockPosition: "left"
             property string lockLoginPosition: "left"
+            // App launcher: pinned app ids (in order) and how often each app was opened.
+            property var launcherPins: []
+            // Popups grow out of the bar item that opened them.
+            property bool dynamicIsland: true
+            property var launcherUsage: ({})
         }
     }
 }

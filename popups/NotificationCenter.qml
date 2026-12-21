@@ -11,7 +11,8 @@ import qs.widgets
 BarPopup {
     id: popup
     name: "notifications"
-    side: "right"
+    side: "center"
+    centered: true
     closeButton: false
     popupWidth: 420
     popupHeight: Math.min(680, content.implicitHeight + 40)

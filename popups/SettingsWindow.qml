@@ -16,7 +16,7 @@ PanelWindow {
 
     screen: bar.screen
     anchors { top: true; bottom: true; left: true; right: true }
-    margins.top: bar.height
+    margins.top: bar.barHeight
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-settings"

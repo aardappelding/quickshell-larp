@@ -17,11 +17,13 @@ Singleton {
     // are see-through. Blurring full-screen layers costs the compositor a lot
     // on every redraw, for nothing when they are opaque anyway.
     readonly property bool blur: panelOpacity < 0.999
-    readonly property var blurLayers: ["quickshell-bar", "quickshell-popup", "quickshell-settings", "quickshell-notifications"]
+    readonly property var blurLayers: ["quickshell-bar", "quickshell-popup", "quickshell-settings", "quickshell-notifications", "quickshell-launcher"]
     function applyBlur() {
         for (const ns of blurLayers)
-            Quickshell.execDetached(["swaymsg", "layer_effects", ns,
-                blur ? "blur enable; blur_ignore_transparent enable" : "blur disable"]);
+            // One quoted string: swaymsg joins its arguments, and a bare ";" would
+            // split the effects into separate sway commands.
+            Quickshell.execDetached(["swaymsg", 'layer_effects "' + ns + '" "'
+                + (blur ? "blur enable; blur_ignore_transparent enable" : "blur disable") + '"']);
     }
     onBlurChanged: applyBlur()
     Component.onCompleted: applyBlur()

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.config
+import qs.services
 
 Rectangle {
     id: root
@@ -14,6 +15,9 @@ Rectangle {
     property bool flat: false
     // Background on hover while flat (a lighter shade when the pill sits inside another pill).
     property color hoverColor: Theme.hoverFill
+    // Joined to a dynamic island (pills bar): the bar draws this pill and the
+    // popup as one shape, so the pill's own background steps aside.
+    readonly property var attach: Popups.attachFor("pills", root)
     // In the bar: the background follows the panel opacity setting.
     property bool barItem: false
     readonly property alias hovered: mouseArea.containsMouse
@@ -23,11 +27,12 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: layout.implicitWidth + 24
     radius: Style.r(height / 2)
-    color: !flat ? (barItem ? Style.panel(Theme.surfaceContainer) : Theme.surfaceContainer)
+    color: !flat ? (attach ? "transparent" : barItem ? Style.panel(Theme.surfaceContainer) : Theme.surfaceContainer)
          : mouseArea.containsMouse ? hoverColor : "transparent"
     Behavior on color { ColorAnimation { duration: Style.d(150) } }
 
-    border.color: !flat && mouseArea.containsMouse ? Theme.primary : "transparent"
+    // In the bar: the same outline as the popups.
+    border.color: flat || attach ? "transparent" : mouseArea.containsMouse ? Theme.primary : barItem ? Theme.outline : "transparent"
     border.width: 2
 
     RowLayout {

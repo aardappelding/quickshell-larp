@@ -50,6 +50,10 @@ Pick one in Settings > Bar.
 - **Notifications**: built-in daemon with a notification center (grouped by app, clear one or all,
   action buttons), do-not-disturb, a choice of screen position, and an on/off switch per app.
 - **Password prompt**: built-in polkit agent, so programs that need your password can ask for it.
+- **App launcher** (Super+D, replaces rofi): Papirus icons, search as you type, pinned apps
+  first (right-click or Ctrl+P), most used next. Tabs for open windows (focus or close them)
+  and clipboard history (text and image previews, needs cliphist). Fully usable from the keyboard:
+  ↑ ↓ PgUp PgDn, Enter, Tab / Ctrl+1-3 to switch tab, Shift+Del to close or remove, Esc.
 - **Fingerprints**: add and delete fingers in Settings > Profile.
 - **Lock screen**: unlocks with fingerprint *or* password at the same time. Four clock styles
   (large, stacked, analog, minimal), clock and login position, with a live preview in Settings.
@@ -81,7 +85,7 @@ would do. The sections below describe the same steps for doing them by hand.
 ## Void packages
     sudo xbps-install -S awww matugen iproute2 mpv-mpris dbus NetworkManager bluez \
         brightnessctl pulseaudio-utils network-manager-applet python3 libnotify \
-        ImageMagick zenity fprintd tlp greetd cage
+        ImageMagick zenity fprintd tlp greetd cage papirus-icon-theme cliphist wl-clipboard
 Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen).
 
 ## ~/.config/sway/config
@@ -92,6 +96,7 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     bindsym $mod+s exec qs ipc call settings toggle
     bindsym $mod+l exec qs ipc call lock lock
     bindsym $mod+n exec qs ipc call notifications toggle
+    set $menu qs ipc call launcher toggle                      # Super+D: app launcher
     bindsym $mod+k exec qs ipc call quicksettings toggleBluetooth
     bindsym XF86AudioPlay exec qs ipc call mediaplayer playPause
     bindsym XF86AudioNext exec qs ipc call mediaplayer next
@@ -109,7 +114,7 @@ Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpa
 
 Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, appearance,
 wallpaper, notifications, lock, shortcuts, profile, about), `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
-`qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
+`qs ipc call launcher toggle` / `open apps|windows|clipboard`, `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen
 `qs ipc call lock lock` locks the session (ext-session-lock). Fingerprint and password are checked

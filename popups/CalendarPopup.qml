@@ -7,6 +7,7 @@ import qs.widgets
 BarPopup {
     id: popup
     name: "calendar"
+    centered: true
     popupWidth: Math.round(380 * Fonts.scale)
     popupHeight: Math.round(590 * Fonts.scale)
     radius: Style.r(16)

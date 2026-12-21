@@ -22,7 +22,7 @@ Page {
             spacing: 14
             // The card spans the page minus the page and card margins.
             readonly property real shotWidth: Math.floor((page.width - 60 - 32 - spacing) / 2)
-            readonly property real shotScale: shotWidth / Math.max(1, Screen.width)
+            readonly property real shotScale: shotWidth / Math.max(1, (Quickshell.screens[0] ? Quickshell.screens[0].width : 1920))
 
             Repeater {
                 model: [false, true]
@@ -39,8 +39,8 @@ Page {
                             id: surface
                             enabled: false
                             focus: false
-                            width: Screen.width
-                            height: Screen.height
+                            width: (Quickshell.screens[0] ? Quickshell.screens[0].width : 1920)
+                            height: (Quickshell.screens[0] ? Quickshell.screens[0].height : 1080)
                             scale: previews.shotScale
                             transformOrigin: Item.TopLeft
                             loginShown: parent.parent.modelData

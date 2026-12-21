@@ -16,41 +16,69 @@ PanelWindow {
     property int popupHeight: 300
     property int radius: Style.r(20)
     property bool closeButton: true
+    // Dynamic island: centre on the screen instead of under the bar item.
+    property bool centered: false
     default property alias content: holder.data
 
     screen: bar.screen
     anchors { top: true; bottom: true; left: true; right: true }
-    margins.top: bar.height
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-popup"
     readonly property bool shown: Popups.current === name
     // Only mapped while open or closing: a full-screen surface per popup kept
     // around all the time cost memory and compositing on every redraw.
-    // Its content stays loaded, and the open animation waits until the window
-    // is really on screen, so the first frames are not eaten by mapping it.
-    visible: shown || closeAnim.running || frame.px > 0
-    mask: Region { item: root.shown ? catcher : null }
+    // The window also covers the bar (the island's curved corners reach into
+    // it), but only takes clicks below the bar and on the popup itself.
+    visible: shown || openAnim.running || closeAnim.running || islandOpen.running || islandClose.running
+    mask: Region {
+        item: root.shown ? catcher : null
+        Region { item: root.shown && root.island ? islandShape.bodyItem : null }
+    }
     color: "transparent"
+
+    // Dynamic island (decided each time it opens) or the plain drop-down.
+    property bool island: false
 
     property bool pendingOpen: false
     onShownChanged: {
         if (shown) {
-            closeAnim.stop();
-            if (backingWindowVisible && frame.px > 0) openAnim.restart();
-            else pendingOpen = true;
+            closeAnim.stop(); islandClose.stop();
+            const item = Popups.originItem;
+            const wasIsland = island;
+            island = Settings.dynamicIsland && Settings.animations && item !== null;
+            if (island) {
+                island_prepare(item);
+                if (!wasIsland) islandShape.p = 0;
+                islandShape.beginOpen();
+                islandShape.takeOver();
+            } else if (wasIsland) {
+                frame.px = 0; frame.py = 0;
+            }
+            if (backingWindowVisible && (island || frame.px > 0)) startOpen();
+            else { pendingOpen = true; fallbackStart.restart(); }
         } else {
             pendingOpen = false;
-            openAnim.stop();
-            closeAnim.restart();
+            openAnim.stop(); islandOpen.stop();
+            if (island) { islandShape.beginClose(); islandClose.restart(); } else closeAnim.restart();
         }
     }
-    onBackingWindowVisibleChanged: if (backingWindowVisible && pendingOpen) startOpen.restart()
+    function island_prepare(item) {
+        const a = Popups.attachItems[root.name];
+        islandShape.prepare(item, a && a.visible && (a === item || Popups.pills[root.name] === item) ? a : item);
+    }
+    function startOpen() {
+        pendingOpen = false;
+        if (island) islandOpen.restart(); else openAnim.restart();
+    }
+    onBackingWindowVisibleChanged: if (backingWindowVisible && pendingOpen) startTimer.restart()
+    // In case the window was already mapped and that signal never comes.
+    Timer { id: fallbackStart; interval: 120; onTriggered: if (root.pendingOpen && root.shown) root.startOpen() }
     // One frame after mapping, so the first animated frame is not the slow one.
     Timer {
-        id: startOpen
+        id: startTimer
         interval: 16
-        onTriggered: if (root.pendingOpen && root.shown) { root.pendingOpen = false; openAnim.restart(); }
+        onTriggered: if (root.pendingOpen && root.shown) root.startOpen()
     }
 
     ParallelAnimation {
@@ -63,20 +91,52 @@ PanelWindow {
         NumberAnimation { target: frame; property: "px"; to: 0; duration: Style.d(170); easing.type: Easing.InCubic }
         NumberAnimation { target: frame; property: "py"; to: 0; duration: Style.d(200); easing.type: Easing.InCubic }
     }
+    NumberAnimation {
+        id: islandOpen
+        target: islandShape; property: "p"; to: 1
+        duration: Style.d(440); easing.type: Easing.OutBack; easing.overshoot: 0.7
+    }
+    Connections {
+        target: islandShape
+        function onSnapClosed() { islandOpen.stop(); islandClose.stop(); islandShape.p = 0; }
+    }
+    NumberAnimation {
+        id: islandClose
+        target: islandShape; property: "p"; to: 0
+        duration: Style.d(280); easing.type: Easing.InOutCubic
+    }
 
+    // Click below the bar, outside the popup: close.
     MouseArea {
         id: catcher
         anchors.fill: parent
+        anchors.topMargin: root.bar.barHeight
         enabled: root.shown
         acceptedButtons: Qt.AllButtons
         onClicked: Popups.close()
     }
 
-    // Grows out of the pill like a drop of liquid: it spreads sideways first,
-    // then stretches down and settles with a slight overshoot.
+    // ---- Dynamic island ----
+    Island {
+        id: islandShape
+        opening: root.shown && root.island
+        visible: root.island
+        bar: root.bar
+        popupWidth: root.popupWidth
+        popupHeight: root.popupHeight
+        centered: root.centered
+    }
+
+    // ---- Plain drop-down: grows out of the pill like a drop of liquid,
+    // spreading sideways first, then stretching down with a slight overshoot.
     Rectangle {
         id: frame
+        visible: !root.island
+        property real px: 0
+        property real py: 0
+
         x: root.side === "right" ? parent.width - width - Style.margin * 2 : (parent.width - width) / 2
+        y: root.bar.barHeight
         width: root.popupWidth
         height: root.popupHeight
         Behavior on height { NumberAnimation { duration: Style.d(200); easing.type: Easing.OutCubic } }
@@ -85,10 +145,7 @@ PanelWindow {
         border.color: Theme.outline
         border.width: 2
 
-        property real px: 0
-        property real py: 0
-
-        readonly property real originX: Popups.originX >= 0 ? Popups.originX - x : width / 2
+        readonly property real originX: Popups.originX >= 0 && root.side !== "center" ? Popups.originX - x : width / 2
         transform: Scale {
             origin.x: frame.originX
             origin.y: 0
@@ -100,16 +157,19 @@ PanelWindow {
         // Stops clicks inside the popup from closing it.
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
-        Item {
-            id: holder
-            anchors.fill: parent
-            opacity: Math.max(0, Math.min(1, (frame.py - 0.45) * 2.2))
-        }
-
         CloseButton {
             visible: root.closeButton
             opacity: holder.opacity
             anchors { top: parent.top; right: parent.right; margins: 12 }
         }
+    }
+
+    // The content: inside the drop-down, or moved into the island's body.
+    Item {
+        id: holder
+        parent: root.island ? islandShape.slot : frame
+        width: root.popupWidth
+        height: root.popupHeight
+        opacity: root.island ? 1 : Math.max(0, Math.min(1, (frame.py - 0.45) * 2.2))
     }
 }

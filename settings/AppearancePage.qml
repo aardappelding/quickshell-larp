@@ -100,6 +100,12 @@ Page {
             description: "Turn off to open and close everything instantly."
             ToggleSwitch { checked: Settings.animations; onToggled: Settings.animations = !Settings.animations }
         }
+        SettingsItem {
+            title: "Dynamic island"
+            description: "Popups and the app launcher grow out of the bar item that opens them, like a phone's dynamic island."
+            opacity: Settings.animations ? 1 : 0.5
+            ToggleSwitch { checked: Settings.dynamicIsland; onToggled: Settings.dynamicIsland = !Settings.dynamicIsland }
+        }
         SliderItem {
             title: "Animation speed"
             description: "Higher is faster."
@@ -124,7 +130,7 @@ Page {
                     Fonts.set("family", "Fira Code"); Fonts.set("lockFamily", "Red Hat Display");
                     Fonts.set("weight", 400); Fonts.set("scale", 1.0);
                     Settings.rounding = 1; Settings.panelOpacity = 1; Settings.outerMargin = 10;
-                    Settings.spacing = 1; Settings.animations = true; Settings.animSpeed = 1;
+                    Settings.spacing = 1; Settings.animations = true; Settings.animSpeed = 1; Settings.dynamicIsland = true;
                 }
             }
         }
