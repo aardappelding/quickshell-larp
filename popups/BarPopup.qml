@@ -25,17 +25,32 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-popup"
     readonly property bool shown: Popups.current === name
-    // The window stays mapped all the time (invisible and click-through while
-    // closed). Mapping it on first open made the first animation run slow and
-    // overshoot: the surface was still being sized and its content prepared
-    // while the animation played.
-    visible: true
+    // Only mapped while open or closing: a full-screen surface per popup kept
+    // around all the time cost memory and compositing on every redraw.
+    // Its content stays loaded, and the open animation waits until the window
+    // is really on screen, so the first frames are not eaten by mapping it.
+    visible: shown || closeAnim.running || frame.px > 0
     mask: Region { item: root.shown ? catcher : null }
     color: "transparent"
 
+    property bool pendingOpen: false
     onShownChanged: {
-        if (shown) { closeAnim.stop(); openAnim.restart(); }
-        else { openAnim.stop(); closeAnim.restart(); }
+        if (shown) {
+            closeAnim.stop();
+            if (backingWindowVisible && frame.px > 0) openAnim.restart();
+            else pendingOpen = true;
+        } else {
+            pendingOpen = false;
+            openAnim.stop();
+            closeAnim.restart();
+        }
+    }
+    onBackingWindowVisibleChanged: if (backingWindowVisible && pendingOpen) startOpen.restart()
+    // One frame after mapping, so the first animated frame is not the slow one.
+    Timer {
+        id: startOpen
+        interval: 16
+        onTriggered: if (root.pendingOpen && root.shown) { root.pendingOpen = false; openAnim.restart(); }
     }
 
     ParallelAnimation {

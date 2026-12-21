@@ -13,6 +13,19 @@ Singleton {
     readonly property real spacing: Math.max(0.3, Math.min(2.5, Settings.spacing))
     readonly property real anim: Settings.animations ? 1 / Math.max(0.25, Math.min(4, Settings.animSpeed)) : 0
 
+    // Blur behind the bar, popups, settings and notifications only while they
+    // are see-through. Blurring full-screen layers costs the compositor a lot
+    // on every redraw, for nothing when they are opaque anyway.
+    readonly property bool blur: panelOpacity < 0.999
+    readonly property var blurLayers: ["quickshell-bar", "quickshell-popup", "quickshell-settings", "quickshell-notifications"]
+    function applyBlur() {
+        for (const ns of blurLayers)
+            Quickshell.execDetached(["swaymsg", "layer_effects", ns,
+                blur ? "blur enable; blur_ignore_transparent enable" : "blur disable"]);
+    }
+    onBlurChanged: applyBlur()
+    Component.onCompleted: applyBlur()
+
     function r(n) { return n * rounding; }
     function d(n) { return Math.round(n * anim); }
     function s(n) { return Math.round(n * spacing); }

@@ -177,10 +177,6 @@ bindsym XF86AudioPrev exec qs ipc call mediaplayer previous
 # Blur behind the power confirmation and password prompt (SwayFX)
 layer_effects \"quickshell-power\" blur enable
 layer_effects \"quickshell-polkit\" blur enable
-layer_effects \"quickshell-bar\" blur enable; blur_ignore_transparent enable
-layer_effects \"quickshell-popup\" blur enable; blur_ignore_transparent enable
-layer_effects \"quickshell-settings\" blur enable; blur_ignore_transparent enable
-layer_effects \"quickshell-notifications\" blur enable; blur_ignore_transparent enable
 # Shortcuts changed in Settings > Shortcuts (written by the shell)
 include ~/.config/sway/quickshell-shortcuts.conf
 # <<< quickshell-larp <<<"

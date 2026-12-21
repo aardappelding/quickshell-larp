@@ -100,15 +100,11 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     # Blur behind the reboot / power off confirmation and password prompt (SwayFX)
     layer_effects "quickshell-power" blur enable
     layer_effects "quickshell-polkit" blur enable
-    # Blur behind the bar, popups, settings and notifications when made see-through
-    layer_effects "quickshell-bar" blur enable; blur_ignore_transparent enable
-    layer_effects "quickshell-popup" blur enable; blur_ignore_transparent enable
-    layer_effects "quickshell-settings" blur enable; blur_ignore_transparent enable
-    layer_effects "quickshell-notifications" blur enable; blur_ignore_transparent enable
-
     # Shortcuts changed in Settings > Shortcuts (keep this as the last line)
     include ~/.config/sway/quickshell-shortcuts.conf
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
+Blur behind the bar, popups and settings is turned on by the shell itself, only while
+Settings > Appearance > Background opacity is below 100%.
 Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpaper.
 
 Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, appearance,
