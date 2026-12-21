@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 
 // Scrollable settings page: a title, a subtitle and cards below.
 Flickable {
@@ -12,6 +13,55 @@ Flickable {
     contentHeight: column.implicitHeight + 40
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+
+    // After a settings search: scroll to the setting with that title and flash it.
+    function findTitled(item, t) {
+        for (const c of item.children) {
+            if (c !== root && c.visible && c.title === t) return c;
+            const d = findTitled(c, t);
+            if (d) return d;
+        }
+        return null;
+    }
+    function focusSetting() {
+        const t = Popups.settingsFocus;
+        if (t === "" || !visible) return;
+        Popups.settingsFocus = "";
+        const item = findTitled(column, t);
+        if (!item) return;
+        const pos = item.mapToItem(column, 0, 0);
+        flash.x = column.x + pos.x - 8;
+        flash.y = column.y + pos.y - 8;
+        flash.width = item.width + 16;
+        flash.height = item.height + 16;
+        scrollAnim.to = Math.max(0, Math.min(contentHeight - height, flash.y - height / 3));
+        scrollAnim.restart();
+        flashAnim.restart();
+    }
+    // Wait for the layout to settle after the page is loaded.
+    Timer { id: focusTimer; interval: 60; onTriggered: root.focusSetting() }
+    Component.onCompleted: focusTimer.restart()
+    Connections {
+        target: Popups
+        function onSettingsFocusChanged() { if (Popups.settingsFocus !== "") focusTimer.restart() }
+    }
+    NumberAnimation { id: scrollAnim; target: root; property: "contentY"; duration: Style.d(260); easing.type: Easing.OutCubic }
+
+    Rectangle {
+        id: flash
+        z: 1
+        radius: Style.r(14)
+        color: Qt.alpha(Theme.primary, 0.10)
+        border.width: 2
+        border.color: Theme.primary
+        opacity: 0
+        SequentialAnimation {
+            id: flashAnim
+            NumberAnimation { target: flash; property: "opacity"; to: 1; duration: Style.d(180) }
+            PauseAnimation { duration: 900 }
+            NumberAnimation { target: flash; property: "opacity"; to: 0; duration: Style.d(500) }
+        }
+    }
 
     ColumnLayout {
         id: column

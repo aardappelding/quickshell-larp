@@ -38,6 +38,7 @@ Singleton {
     property alias launcherPins: data.launcherPins
     property alias dynamicIsland: data.dynamicIsland
     property alias launcherUsage: data.launcherUsage
+    property alias inputs: data.inputs
 
     FileView {
         path: Quickshell.statePath("settings.json")
@@ -93,6 +94,9 @@ Singleton {
             // Popups grow out of the bar item that opened them.
             property bool dynamicIsland: true
             property var launcherUsage: ({})
+            // Mouse, touchpad, keyboard and cursor changed in Settings:
+            // { touchpad: { natural_scroll: "enabled", ... }, pointer, keyboard, cursor: { theme, size } }
+            property var inputs: ({})
         }
     }
 }

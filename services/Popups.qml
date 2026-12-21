@@ -34,6 +34,10 @@ Singleton {
     property string powerAction: ""
     // Page shown in the settings window
     property string settingsPage: "network"
+    // Title of a setting to scroll to and flash after a search ("" for none)
+    property string settingsFocus: ""
+    // Text to put in the settings search box when it opens (from IPC)
+    property string settingsSearch: ""
 
     function register(name, item, attachTo) {
         const p = Object.assign({}, pills);
@@ -65,6 +69,10 @@ Singleton {
     function close() { current = "" }
     function openSettings(page) {
         if (page) settingsPage = page;
+        current = "settings";
+    }
+    function searchSettings(text) {
+        settingsSearch = text;
         current = "settings";
     }
     function toggleSettings(page) {

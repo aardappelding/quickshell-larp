@@ -184,6 +184,8 @@ layer_effects \"quickshell-power\" blur enable
 layer_effects \"quickshell-polkit\" blur enable
 # Shortcuts changed in Settings > Shortcuts (written by the shell)
 include ~/.config/sway/quickshell-shortcuts.conf
+# Mouse, touchpad, keyboard and cursor changed in Settings (written by the shell)
+include ~/.config/sway/quickshell-input.conf
 # <<< quickshell-larp <<<"
 if [ ! -f "$SWAY_CONFIG" ]; then
     warn "no sway config found. Copy /etc/sway/config to $SWAY_CONFIG first, then run this again."
@@ -209,7 +211,13 @@ else
         fi
     fi
 fi
-# The block includes this file; sway refuses a missing include, so start it empty.
+# The block includes these files; sway refuses a missing include, so start them empty.
+IN_FILE="$(dirname "$SWAY_CONFIG")/quickshell-input.conf"
+if [ -f "$SWAY_CONFIG" ] && [ ! -f "$IN_FILE" ]; then
+    if [ "$DRY" = 1 ]; then echo "  [dry-run] create $IN_FILE"
+    else printf '%s\n' "# Written by Quickshell (Settings > Mouse & touchpad, Keyboard). Changes here are overwritten." > "$IN_FILE"; fi
+    ok "created $IN_FILE"
+fi
 SC_FILE="$(dirname "$SWAY_CONFIG")/quickshell-shortcuts.conf"
 if [ -f "$SWAY_CONFIG" ] && [ ! -f "$SC_FILE" ]; then
     if [ "$DRY" = 1 ]; then echo "  [dry-run] create $SC_FILE"

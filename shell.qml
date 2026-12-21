@@ -10,8 +10,9 @@ import qs.services
 
 ShellRoot {
     // Start the profile service so the greeter copy stays in sync.
-    // Shortcuts: put the keys changed in Settings back in place in sway.
-    Component.onCompleted: { Profile.syncGreeter(); Shortcuts.loaded; }
+    // Shortcuts, inputs: put what was changed in Settings back in place in sway.
+    // Displays: hand workspaces to the monitors from left to right.
+    Component.onCompleted: { Profile.syncGreeter(); Shortcuts.loaded; Inputs.devices; Displays.loaded; }
 
     Bar { id: topBar }
 
@@ -59,6 +60,7 @@ ShellRoot {
         target: "settings"
         function toggle(): void { Popups.toggleSettings() }
         function open(page: string): void { Popups.openSettings(page) }
+        function search(text: string): void { Popups.searchSettings(text) }
     }
     IpcHandler {
         target: "notifications"

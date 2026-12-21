@@ -7,7 +7,10 @@ Rectangle {
     property alias text: input.text
     property alias echoMode: input.echoMode
     property string placeholder: ""
+    property int leftInset: 12
     signal accepted()
+    // Every key press before the input handles it; set ev.accepted to swallow it.
+    signal keyPressed(var ev)
 
     function focusInput() { input.forceActiveFocus() }
 
@@ -20,7 +23,7 @@ Rectangle {
     TextInput {
         id: input
         anchors.fill: parent
-        anchors.leftMargin: 12; anchors.rightMargin: 12
+        anchors.leftMargin: root.leftInset; anchors.rightMargin: 12
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.onSurfaceColor
         selectionColor: Theme.primary
@@ -28,6 +31,7 @@ Rectangle {
         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
         clip: true
         onAccepted: root.accepted()
+        Keys.onPressed: ev => root.keyPressed(ev)
 
         Text {
             anchors.fill: parent

@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.settings
+import "../settings/SearchIndex.js" as SearchIndex
 
 // Settings window centered on screen, with a sidebar of sections.
 // Open with Popups.openSettings(page) or: qs ipc call settings open <page>
@@ -21,24 +22,34 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-settings"
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    visible: shown || win.px > 0
+    visible: shown || win.opacity > 0
     color: "transparent"
 
-    // Same motion as the bar popups, but growing out of the middle of the screen:
-    // it spreads sideways first, then stretches up and down.
     onShownChanged: {
-        if (shown) { closeAnim.stop(); openAnim.restart(); }
-        else { openAnim.stop(); closeAnim.restart(); }
+        if (shown) {
+            searchField.text = Popups.settingsSearch;
+            Popups.settingsSearch = "";
+            searchField.focusInput();
+        }
     }
-    ParallelAnimation {
-        id: openAnim
-        NumberAnimation { target: win; property: "px"; to: 1; duration: Style.d(300); easing.type: Easing.OutCubic }
-        NumberAnimation { target: win; property: "py"; to: 1; duration: Style.d(420); easing.type: Easing.OutBack; easing.overshoot: 0.5 }
+    Connections {
+        target: Popups
+        function onSettingsSearchChanged() {
+            if (Popups.settingsSearch !== "" && root.shown) { searchField.text = Popups.settingsSearch; Popups.settingsSearch = ""; }
+        }
     }
-    ParallelAnimation {
-        id: closeAnim
-        NumberAnimation { target: win; property: "px"; to: 0; duration: Style.d(180); easing.type: Easing.InCubic }
-        NumberAnimation { target: win; property: "py"; to: 0; duration: Style.d(210); easing.type: Easing.InCubic }
+
+    // ---- Search ----
+    property string query: ""
+    property int resultIndex: 0
+    readonly property var results: SearchIndex.search(query, Shortcuts.actions)
+    onQueryChanged: resultIndex = 0
+    function openResult(i) {
+        const r = results[i];
+        if (!r) return;
+        Popups.settingsPage = r.page;
+        Popups.settingsFocus = r.isPage ? "" : r.title;
+        searchField.text = "";
     }
 
     // Click outside closes.
@@ -60,25 +71,11 @@ PanelWindow {
         border.color: Theme.outline
         clip: true
 
-        property real px: 0
-        property real py: 0
-        transform: Scale {
-            origin.x: win.width / 2
-            origin.y: win.height / 2
-            xScale: 0.12 + 0.88 * win.px
-            yScale: 0.08 + 0.92 * win.py
-        }
-        opacity: Math.min(1, win.px * 4)
-
-        // Covers the content until the window has mostly opened, like the popups.
-        Rectangle {
-            z: 100
-            anchors.fill: parent
-            radius: win.radius
-            color: Theme.surface
-            opacity: 1 - Math.max(0, Math.min(1, (win.py - 0.45) * 2.2))
-            visible: opacity > 0
-        }
+        // Same motion as the app launcher without the island: fade in while growing a little.
+        opacity: root.shown ? 1 : 0
+        scale: root.shown ? 1 : 0.94
+        Behavior on opacity { NumberAnimation { duration: Style.d(160); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Style.d(220); easing.type: Easing.OutCubic } }
 
         MouseArea { anchors.fill: parent } // clicks inside don't close
 
@@ -120,6 +117,103 @@ PanelWindow {
                     }
                 }
 
+                // Search box
+                TextField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: 6
+                    implicitHeight: 40
+                    placeholder: "Search settings"
+                    color: Theme.surfaceContainer
+                    leftInset: 38
+                    onTextChanged: root.query = text
+                    onAccepted: root.openResult(root.resultIndex)
+                    onKeyPressed: ev => {
+                        if (ev.key === Qt.Key_Down) { root.resultIndex = Math.min(root.results.length - 1, root.resultIndex + 1); ev.accepted = true; }
+                        else if (ev.key === Qt.Key_Up) { root.resultIndex = Math.max(0, root.resultIndex - 1); ev.accepted = true; }
+                        else if (ev.key === Qt.Key_Escape) { if (text !== "") text = ""; else Popups.close(); ev.accepted = true; }
+                    }
+                    Text {
+                        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                        text: "\uf002"
+                        color: Theme.primary
+                        font.family: Fonts.iconFamily; font.pointSize: 10.5 * Fonts.scale
+                    }
+                }
+
+                // Results while searching
+                ListView {
+                    id: resultList
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: root.query.trim() !== ""
+                    clip: true
+                    spacing: 2
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root.results
+                    currentIndex: root.resultIndex
+                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+                    delegate: Rectangle {
+                        id: res
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: index === root.resultIndex
+                        width: resultList.width
+                        height: 50
+                        radius: Style.r(14)
+                        color: current ? Theme.primary : resArea.containsMouse ? Theme.surfaceHigh : "transparent"
+                        Column {
+                            anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                            spacing: 1
+                            Text {
+                                width: parent.width
+                                text: res.modelData.title
+                                elide: Text.ElideRight
+                                color: res.current ? Theme.onPrimaryColor : Theme.onSurfaceColor
+                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10.5 * Fonts.scale
+                            }
+                            Text {
+                                width: parent.width
+                                text: res.modelData.isPage ? "Page" : res.modelData.pageName
+                                elide: Text.ElideRight
+                                color: res.current ? Theme.onPrimaryColor : Theme.onSurfaceVariantColor
+                                opacity: 0.8
+                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
+                            }
+                        }
+                        MouseArea {
+                            id: resArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openResult(res.index)
+                        }
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 16
+                        visible: root.results.length === 0
+                        text: "No settings found"
+                        color: Theme.onSurfaceVariantColor
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
+                    }
+                }
+
+                // The pages; scrolls when the window is too short for all of them.
+                Flickable {
+                visible: !resultList.visible
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentHeight: nav.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ColumnLayout {
+                id: nav
+                width: parent.width
+                spacing: 4
+
                 NavHeader { text: "System" }
                 Column {
                     Layout.fillWidth: true
@@ -127,6 +221,9 @@ PanelWindow {
                     NavItem { page: "network"; icon: ""; label: "Network" }
                     NavItem { page: "bluetooth"; icon: ""; label: "Bluetooth" }
                     NavItem { page: "audio"; icon: ""; label: "Audio" }
+                    NavItem { page: "screen"; icon: "󰍹"; label: "Screen" }
+                    NavItem { page: "mouse"; icon: "󰍽"; label: "Mouse & touchpad" }
+                    NavItem { page: "keyboard"; icon: "󰥻"; label: "Keyboard" }
                 }
 
                 NavHeader { text: "Customization" }
@@ -154,8 +251,8 @@ PanelWindow {
                     spacing: 4
                     NavItem { page: "about"; icon: "\uf05a"; label: "About" }
                 }
-
-                Item { Layout.fillHeight: true }
+                }
+                }
             }
         }
 
@@ -171,6 +268,9 @@ PanelWindow {
                     switch (Popups.settingsPage) {
                     case "bluetooth": return bluetoothPage;
                     case "audio": return audioPage;
+                    case "screen": return screenPage;
+                    case "mouse": return mousePage;
+                    case "keyboard": return keyboardPage;
                     case "bar": return barPage;
                     case "wallpaper": return wallpaperPage;
                     case "notifications": return notificationsPage;
@@ -186,6 +286,9 @@ PanelWindow {
             Component { id: networkPage; NetworkPage {} }
             Component { id: bluetoothPage; BluetoothPage {} }
             Component { id: audioPage; AudioPage {} }
+            Component { id: screenPage; ScreenPage {} }
+            Component { id: mousePage; MousePage {} }
+            Component { id: keyboardPage; KeyboardPage {} }
             Component { id: barPage; BarPage {} }
             Component { id: wallpaperPage; WallpaperPage {} }
             Component { id: notificationsPage; NotificationsPage {} }
