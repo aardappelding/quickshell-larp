@@ -33,9 +33,9 @@ Singleton {
     // --- Dynamic Icon Logic ---
     function getVolIcon(vol, isMuted) {
         if (isMuted) return "";
-        if (vol === 0) return "󰝟";
-        if (vol < 33) return "󰕿";
-        if (vol < 66) return "󰖀";
+        if (vol === 0) return "󰕿";
+        if (vol < 33) return "󰖀";
+        if (vol < 66) return "󰕾";
         return "󰕾";
     }
     function getWifiIcon(signal) {
