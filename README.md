@@ -4,16 +4,21 @@ A [Quickshell](https://quickshell.org) desktop for SwayFX on Void Linux.
 A bar with popups, a full settings window, a notification daemon, a lock screen and a greetd
 login screen, all following one colour theme (presets, or generated from the wallpaper with matugen).
 
-Every screenshot below uses a different wallpaper and theme.
+The screenshots below show the different colour themes. With dynamic island on (the default),
+popups grow out of the bar item that opens them.
 
 | | |
 |---|---|
-| ![Desktop with a notification (wallpaper colours)](screenshots/desktop.jpg) | ![Calendar with Google Calendar sync (Catppuccin)](screenshots/calendar.jpg) |
-| **Desktop & notifications** (colours from the wallpaper) | **Calendar** with Google Calendar sync (Catppuccin) |
-| ![Quick settings (Nord)](screenshots/quicksettings.jpg) | ![Notification center (Gruvbox)](screenshots/notifications.jpg) |
-| **Quick settings** (Nord) | **Notification center** (Gruvbox) |
-| ![Media player (Ocean)](screenshots/media.jpg) | ![Settings, wallpaper and theme (Rose Pine)](screenshots/settings-theme.jpg) |
-| **Media player** (Ocean) | **Settings: Wallpaper & Theme** (Rose Pine) |
+| ![Desktop with a notification (wallpaper colours)](screenshots/desktop.jpg) | ![App launcher growing out of the clock (Catppuccin)](screenshots/launcher.jpg) |
+| **Desktop & notifications** (colours from the wallpaper) | **App launcher** growing out of the clock (Catppuccin) |
+| ![Calendar with Google Calendar sync (Gruvbox)](screenshots/calendar.jpg) | ![Quick settings (Nord)](screenshots/quicksettings.jpg) |
+| **Calendar** with Google Calendar sync (Gruvbox, pills bar) | **Quick settings** (Nord) |
+| ![Notification center (Rose Pine)](screenshots/notifications.jpg) | ![Media player (Ocean)](screenshots/media.jpg) |
+| **Notification center** (Rose Pine, solid bar) | **Media player** (Ocean) |
+| ![Settings, screen arrangement (Catppuccin)](screenshots/settings-screen.jpg) | ![Settings, keyboard (Nord)](screenshots/settings-keyboard.jpg) |
+| **Settings: Screen** – drag monitors into place (Catppuccin) | **Settings: Keyboard** (Nord) |
+| ![Settings search (Gruvbox)](screenshots/settings-search.jpg) | ![Settings, wallpaper and theme (Rose Pine)](screenshots/settings-theme.jpg) |
+| **Settings search** (Gruvbox) | **Settings: Wallpaper & Theme** (Rose Pine) |
 | ![Settings, about (Gruvbox)](screenshots/settings-about.jpg) | ![Settings, profile and fingerprints (Catppuccin)](screenshots/settings-profile.jpg) |
 | **Settings: About** (Gruvbox) | **Settings: Profile & fingerprints** (Catppuccin) |
 | ![Reboot confirmation over a blurred screen](screenshots/power.jpg) | ![Password prompt over a blurred screen (Nord)](screenshots/polkit.jpg) |
@@ -34,14 +39,28 @@ Pick one in Settings > Bar.
 ![Solid bar](screenshots/bar-solid.png)
 
 ## Features
+- **Every screen**: a bar on each monitor. Popups open on the screen of the bar item you click,
+  or for keybinds on the screen you work on.
+- **Dynamic island**: popups and the launcher grow out of the bar item that opens them and fold
+  back into it (switch it off in Settings > Appearance).
 - **Bar**: three styles (pills, segments, solid). Void button (opens Settings), workspaces, CPU,
   temperature, memory, date and time with the notification bell, media, volume, network, battery.
 - **Calendar**: month view with week numbers, two-way Google Calendar sync (create, edit, delete,
   repeating events, alerts, colours) and desktop reminders for upcoming events.
 - **Quick settings**: Wi-Fi and Bluetooth toggles with dropdown lists to switch network or device,
   brightness, volume, TLP power mode (AC / Battery / Auto), sleep, reboot and power off.
-- **Settings window**: Network, Bluetooth, Audio, Bar, Appearance, Wallpaper & Theme,
-  Notifications, Lock screen, Shortcuts, Profile (picture and fingerprints) and About.
+- **Settings window**: Network, Bluetooth, Audio, Screen, Mouse & touchpad, Keyboard, Bar,
+  Appearance, Wallpaper & Theme, Notifications, Lock screen, Shortcuts, Profile (picture and
+  fingerprints) and About. Search box at the top: it jumps to the setting and highlights it
+  (`qs ipc call settings search <text>`).
+- **Screen**: drag monitors into place, resolution, refresh rate, scale, rotation, adaptive sync
+  and brightness. Risky changes undo themselves after 15 s unless you keep them. Workspaces
+  follow the monitors from left to right (leftmost monitor has workspace 1), also when you plug
+  one in. Saved to `~/.config/sway/outputs` and `workspaces` (the nwg-displays files).
+- **Mouse, touchpad and keyboard**: pointer speed and acceleration, tap to click, natural
+  scrolling, disable while typing, scroll speed, left-handed, cursor theme and size; keyboard
+  layouts and variants, layout switch key, Caps Lock and Compose key, Num Lock, key repeat.
+  Only what you change is saved, to `~/.config/sway/quickshell-input.conf`.
 - **Appearance**: pick any installed font (and one for the lock screen), font weight and size,
   corner rounding, background opacity (with blur), outer margin, spacing, and animation
   on/off and speed.
@@ -105,15 +124,17 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     # Blur behind the reboot / power off confirmation and password prompt (SwayFX)
     layer_effects "quickshell-power" blur enable
     layer_effects "quickshell-polkit" blur enable
-    # Shortcuts changed in Settings > Shortcuts (keep this as the last line)
+    # Shortcuts and mouse / keyboard settings changed in Settings (keep these as the last lines)
     include ~/.config/sway/quickshell-shortcuts.conf
+    include ~/.config/sway/quickshell-input.conf
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
 Blur behind the bar, popups and settings is turned on by the shell itself, only while
 Settings > Appearance > Background opacity is below 100%.
 Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpaper.
 
-Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, appearance,
-wallpaper, notifications, lock, shortcuts, profile, about), `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
+Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, screen, mouse,
+keyboard, bar, appearance, wallpaper, notifications, lock, shortcuts, profile, about),
+`qs ipc call settings search <text>`, `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
 `qs ipc call launcher toggle` / `open apps|windows|clipboard`, `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen
