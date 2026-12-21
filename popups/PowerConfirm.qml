@@ -11,7 +11,7 @@ PanelWindow {
     id: root
     required property var bar
 
-    readonly property bool shown: Popups.current === "power"
+    readonly property bool shown: Popups.current === "power" && bar.screen !== null && Popups.screenName === bar.screen.name
     readonly property string action: Popups.powerAction
     readonly property var info: ({
         "reboot":   { title: "Reboot?",    body: "Your computer will restart.",  icon: "\u{f0709}", label: "Reboot" },

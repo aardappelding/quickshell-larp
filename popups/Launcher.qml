@@ -17,7 +17,7 @@ PanelWindow {
     id: root
     required property var bar
 
-    readonly property bool shown: Popups.current === "launcher"
+    readonly property bool shown: Popups.current === "launcher" && bar.screen !== null && Popups.screenName === bar.screen.name
     readonly property var tabs: [
         { key: "apps", label: "Apps", icon: "\uf00a" },
         { key: "windows", label: "Windows", icon: "\uf2d2" },
@@ -38,8 +38,7 @@ PanelWindow {
     }
 
     function open(tabKey) {
-        const i = tabs.findIndex(t => t.key === tabKey);
-        tab = i >= 0 ? i : 0;
+        Popups.launcherTab = tabKey || "apps";
         Popups.show("launcher");
     }
     function setTab(i) {
@@ -91,12 +90,14 @@ PanelWindow {
 
     onShownChanged: {
         if (shown) {
+            const ti = tabs.findIndex(t => t.key === Popups.launcherTab);
+            tab = ti >= 0 ? ti : 0;
             islandClose.stop();
             const item = Popups.originItem;
             const wasIsland = island;
             island = Settings.dynamicIsland && Settings.animations && item !== null;
             if (island) {
-                islandShape.prepare(item, Popups.attachItems["launcher"] || item);
+                islandShape.prepare(item, Popups.attachOf("launcher", item));
                 if (!wasIsland) islandShape.p = 0;
                 islandShape.beginOpen();
                 islandShape.takeOver();

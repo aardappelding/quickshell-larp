@@ -10,4 +10,5 @@ Pill {
     text: title.length > 22 ? title.slice(0, 21) + "…" : title
     onClicked: Popups.toggle("mediaplayer", pill)
     Component.onCompleted: Popups.register("mediaplayer", pill)
+    Component.onDestruction: Popups.unregister(pill)
 }

@@ -25,7 +25,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-popup"
-    readonly property bool shown: Popups.current === name
+    readonly property bool shown: Popups.current === name && bar.screen !== null && Popups.screenName === bar.screen.name
     // Only mapped while open or closing: a full-screen surface per popup kept
     // around all the time cost memory and compositing on every redraw.
     // The window also covers the bar (the island's curved corners reach into
@@ -64,8 +64,8 @@ PanelWindow {
         }
     }
     function island_prepare(item) {
-        const a = Popups.attachItems[root.name];
-        islandShape.prepare(item, a && a.visible && (a === item || Popups.pills[root.name] === item) ? a : item);
+        const a = Popups.attachOf(root.name, item);
+        islandShape.prepare(item, a && a.visible ? a : item);
     }
     function startOpen() {
         pendingOpen = false;

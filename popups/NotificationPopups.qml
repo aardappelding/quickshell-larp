@@ -22,7 +22,9 @@ PanelWindow {
     screen: bar.screen
     // Hidden while a dynamic island is out: the island is drawn by the bar, under
     // this layer, so toasts would float between it and the popup content.
+    // Toasts show on the screen you work on only.
     visible: Notifs.popups.length > 0 && Popups.islands.length === 0
+        && bar.screen !== null && bar.screen.name === Popups.focusedScreen
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay

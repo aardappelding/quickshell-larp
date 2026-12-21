@@ -33,14 +33,25 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "quickshell-bar"
 
-    readonly property var solidAttach: Popups.attachFor("solid")
+    // Each screen has its own bar; popups find it through Popups.bars.
+    Component.onCompleted: Popups.bars = Popups.bars.concat([bar])
+    Component.onDestruction: Popups.bars = Popups.bars.filter(b => b !== bar)
+
+    // Segment bar: the three segments' visible x ranges, so an island knows which one to extend.
+    readonly property var segments: [
+        { x0: leftSeg.baseX, x1: leftSeg.baseX + leftSeg.baseWidth },
+        { x0: centerSeg.baseX, x1: centerSeg.baseX + centerSeg.baseWidth },
+        { x0: rightSeg.baseX, x1: rightSeg.baseX + rightSeg.baseWidth }
+    ]
+
+    readonly property var solidAttach: Popups.attachFor("solid", null, -1, bar)
     readonly property bool solidAttached: style === "solid" && solidAttach !== null
 
     // While an island grows out of a segment, the bar draws the segment and
     // the popup as one shape (IslandShape.qml) and the segment itself steps aside.
     component Segment: Rectangle {
         property int index: 0
-        readonly property bool attached: Popups.attachFor("segments", null, index) !== null
+        readonly property bool attached: Popups.attachFor("segments", null, index, bar) !== null
         property real baseX: 0
         property real baseWidth: 0
         x: baseX
@@ -56,7 +67,8 @@ PanelWindow {
 
     // Island backgrounds, under the strip's widgets.
     Repeater {
-        model: Popups.allIslands
+        // Only the islands of this screen's popups.
+        model: Popups.allIslands.filter(i => i.bar === bar)
         IslandShape { required property var modelData; src: modelData }
     }
 
@@ -70,16 +82,6 @@ PanelWindow {
 
         // A dynamic island hanging below the bar (see popups/Island.qml).
 
-        // Segments: where they are, so an island knows which one to extend.
-        Binding {
-            target: Popups
-            property: "segments"
-            value: [
-                { x0: leftSeg.baseX, x1: leftSeg.baseX + leftSeg.baseWidth },
-                { x0: centerSeg.baseX, x1: centerSeg.baseX + centerSeg.baseWidth },
-                { x0: rightSeg.baseX, x1: rightSeg.baseX + rightSeg.baseWidth }
-            ]
-        }
 
         // Solid: one bar across the whole width. Its bottom line leaves a gap
         // where an island hangs from it.

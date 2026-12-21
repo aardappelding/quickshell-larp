@@ -13,6 +13,11 @@ import qs.services
 Scope {
     id: root
     required property var bar
+    // The screen to show on; kept while the prompt is open so it never jumps.
+    property var targetScreen: null
+    function pickScreen() { if (bar && bar.screen) targetScreen = bar.screen; }
+    onBarChanged: if (!shown) pickScreen()
+    Component.onCompleted: pickScreen()
 
     PolkitAgent { id: agent }
 
@@ -27,7 +32,7 @@ Scope {
     property bool busy: false
     property string error: ""
 
-    onShownChanged: { busy = false; error = ""; field.text = ""; }
+    onShownChanged: { if (shown) pickScreen(); busy = false; error = ""; field.text = ""; }
 
     Connections {
         target: root.flow
@@ -46,7 +51,7 @@ Scope {
     function cancel() { if (flow) flow.cancelAuthenticationRequest(); }
 
     PanelWindow {
-        screen: root.bar.screen
+        screen: root.targetScreen
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay

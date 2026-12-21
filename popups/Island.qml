@@ -52,7 +52,7 @@ Item {
             itemRadius = a.radius || 0;
         } else if (mode === "segments") {
             root.attachItem = null;
-            const segs = Popups.segments;
+            const segs = bar.segments;
             let i = segs.findIndex(s => originCenter >= s.x0 && originCenter <= s.x1);
             if (i < 0) i = 1;
             segment = i;

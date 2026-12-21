@@ -14,24 +14,40 @@ ShellRoot {
     // Displays: hand workspaces to the monitors from left to right.
     Component.onCompleted: { Profile.syncGreeter(); Shortcuts.loaded; Inputs.devices; Displays.loaded; }
 
-    Bar { id: topBar }
+    // A bar and its popups on every screen. Popups open on the screen of the
+    // bar item that was clicked, or for keybinds on the screen you work on.
+    Variants {
+        model: Quickshell.screens
 
-    CalendarPopup { bar: topBar }
-    QuickSettingsPopup { bar: topBar }
-    MediaPlayerPopup { bar: topBar }
-    SettingsWindow { bar: topBar }
-    NotificationPopups { bar: topBar }
-    NotificationCenter { bar: topBar }
+        Scope {
+            id: perScreen
+            required property var modelData
+
+            Bar { id: topBar; screen: perScreen.modelData }
+
+            CalendarPopup { bar: topBar }
+            QuickSettingsPopup { bar: topBar }
+            MediaPlayerPopup { bar: topBar }
+            SettingsWindow { bar: topBar }
+            NotificationPopups { bar: topBar }
+            NotificationCenter { bar: topBar }
+            PowerConfirm { bar: topBar }
+            Launcher { bar: topBar }
+        }
+    }
+
     Lock {}
-    PowerConfirm { bar: topBar }
-    PolkitDialog { bar: topBar }
-    Launcher { id: launcher; bar: topBar }
+    // One password prompt for the whole session, on the screen you work on.
+    PolkitDialog { bar: Popups.focusedBar }
 
     // App launcher: qs ipc call launcher toggle | open <apps|windows|clipboard>
     IpcHandler {
         target: "launcher"
-        function toggle(): void { Popups.current === "launcher" ? Popups.close() : launcher.open("apps") }
-        function open(tab: string): void { launcher.open(tab) }
+        function toggle(): void {
+            if (Popups.current === "launcher" && Popups.screenName === Popups.focusedScreen) Popups.close();
+            else { Popups.launcherTab = "apps"; Popups.show("launcher"); }
+        }
+        function open(tab: string): void { Popups.launcherTab = tab; Popups.show("launcher"); }
     }
 
     // --- Keybind entry points: qs ipc call <target> <function> ---

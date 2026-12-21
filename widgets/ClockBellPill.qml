@@ -25,6 +25,7 @@ Rectangle {
 
     // The clock opens the calendar and the launcher, the bell the notification
     // center; their islands hang from this whole pill.
+    Component.onDestruction: { Popups.unregister(clock); Popups.unregister(bell); }
     Component.onCompleted: {
         Popups.register("calendar", clock, root);
         Popups.register("launcher", clock, root);

@@ -13,7 +13,7 @@ PanelWindow {
     id: root
     required property var bar
 
-    readonly property bool shown: Popups.current === "settings"
+    readonly property bool shown: Popups.current === "settings" && bar.screen !== null && Popups.screenName === bar.screen.name
 
     screen: bar.screen
     anchors { top: true; bottom: true; left: true; right: true }

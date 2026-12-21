@@ -7,4 +7,5 @@ Pill {
     icon: ""
     onClicked: Popups.toggle("quicksettings", pill)
     Component.onCompleted: Popups.register("quicksettings", pill)
+    Component.onDestruction: Popups.unregister(pill)
 }
