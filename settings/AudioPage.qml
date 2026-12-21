@@ -39,7 +39,7 @@ Page {
             horizontalAlignment: Text.AlignRight
             text: Math.round(slider.value) + "%"
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
         }
     }
 
@@ -94,7 +94,7 @@ Page {
             visible: Audio.streams.length === 0
             text: "No apps are playing sound."
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
         }
 
         Repeater {
@@ -109,7 +109,7 @@ Page {
                     text: stream.modelData.app + (stream.modelData.title ? " · " + stream.modelData.title : "")
                     elide: Text.ElideRight
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
                 VolumeRow {
                     value: stream.modelData.volume

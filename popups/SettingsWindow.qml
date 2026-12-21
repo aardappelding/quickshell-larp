@@ -32,13 +32,13 @@ PanelWindow {
     }
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: win; property: "px"; to: 1; duration: 300; easing.type: Easing.OutCubic }
-        NumberAnimation { target: win; property: "py"; to: 1; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 0.5 }
+        NumberAnimation { target: win; property: "px"; to: 1; duration: Style.d(300); easing.type: Easing.OutCubic }
+        NumberAnimation { target: win; property: "py"; to: 1; duration: Style.d(420); easing.type: Easing.OutBack; easing.overshoot: 0.5 }
     }
     ParallelAnimation {
         id: closeAnim
-        NumberAnimation { target: win; property: "px"; to: 0; duration: 180; easing.type: Easing.InCubic }
-        NumberAnimation { target: win; property: "py"; to: 0; duration: 210; easing.type: Easing.InCubic }
+        NumberAnimation { target: win; property: "px"; to: 0; duration: Style.d(180); easing.type: Easing.InCubic }
+        NumberAnimation { target: win; property: "py"; to: 0; duration: Style.d(210); easing.type: Easing.InCubic }
     }
 
     // Click outside closes.
@@ -54,8 +54,8 @@ PanelWindow {
         anchors.verticalCenterOffset: -root.margins.top / 2
         width: Math.min(1100, parent.width - 80)
         height: Math.min(780, parent.height - 60)
-        radius: 22
-        color: Theme.surface
+        radius: Style.r(22)
+        color: Style.panel(Theme.surface)
         border.width: 2
         border.color: Theme.outline
         clip: true
@@ -90,8 +90,8 @@ PanelWindow {
             id: sidebar
             width: 300
             anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 2 }
-            topLeftRadius: win.radius - 2; bottomLeftRadius: win.radius - 2
-            color: Theme.surfaceDim
+            topLeftRadius: Math.max(0, win.radius - 2); bottomLeftRadius: Math.max(0, win.radius - 2)
+            color: Style.panel(Theme.surfaceDim)
 
             ColumnLayout {
                 anchors { fill: parent; margins: 24; topMargin: 28 }
@@ -105,7 +105,7 @@ PanelWindow {
                         leftPadding: 6
                         text: "Settings"
                         color: Theme.onSurfaceColor
-                        font.family: "Red Hat Display"; font.pointSize: 20 * Fonts.scale; font.weight: Font.DemiBold
+                        font.family: Fonts.family; font.pointSize: 20 * Fonts.scale; font.weight: Fonts.boldWeight
                     }
                     Rectangle {
                         width: 38; height: 38; radius: 19
@@ -134,8 +134,11 @@ PanelWindow {
                     Layout.fillWidth: true
                     spacing: 4
                     NavItem { page: "bar"; icon: "󰣆"; label: "Bar" }
+                    NavItem { page: "appearance"; icon: "󰏘"; label: "Appearance" }
                     NavItem { page: "wallpaper"; icon: "󰋩"; label: "Wallpaper & Theme" }
                     NavItem { page: "notifications"; icon: "󰍪"; label: "Notifications" }
+                    NavItem { page: "lock"; icon: "󰌾"; label: "Lock screen" }
+                    NavItem { page: "shortcuts"; icon: "󰌌"; label: "Shortcuts" }
                 }
 
                 NavHeader { text: "Account" }
@@ -171,6 +174,9 @@ PanelWindow {
                     case "bar": return barPage;
                     case "wallpaper": return wallpaperPage;
                     case "notifications": return notificationsPage;
+                    case "appearance": return appearancePage;
+                    case "lock": return lockPage;
+                    case "shortcuts": return shortcutsPage;
                     case "profile": return profilePage;
                     case "about": return aboutPage;
                     default: return networkPage;
@@ -183,6 +189,9 @@ PanelWindow {
             Component { id: barPage; BarPage {} }
             Component { id: wallpaperPage; WallpaperPage {} }
             Component { id: notificationsPage; NotificationsPage {} }
+            Component { id: appearancePage; AppearancePage {} }
+            Component { id: lockPage; LockPage {} }
+            Component { id: shortcutsPage; ShortcutsPage {} }
             Component { id: profilePage; ProfilePage {} }
             Component { id: aboutPage; AboutPage {} }
         }

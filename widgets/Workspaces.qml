@@ -8,9 +8,9 @@ Rectangle {
     id: wsPill
     height: 36
     width: wsRow.width + 16
-    radius: height / 2
+    radius: Style.r(height / 2)
     property bool flat: false
-    color: flat ? "transparent" : Theme.surfaceContainer
+    color: flat ? "transparent" : Style.panel(Theme.surfaceContainer)
 
     property int activeNum: I3.focusedWorkspace ? I3.focusedWorkspace.number : 1
 
@@ -18,7 +18,7 @@ Rectangle {
         width: 28; height: 28; radius: 14; y: 4
         color: Theme.primary
         x: 8 + (Math.max(0, Math.min(wsPill.activeNum - 1, Settings.workspaceCount - 1)) * 36)
-        Behavior on x { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Style.d(300); easing.type: Easing.OutCubic } }
     }
 
     Row {
@@ -39,7 +39,7 @@ Rectangle {
                     radius: width / 2
                     visible: wsPill.flat && !parent.isActive
                     color: wsArea.containsMouse ? Theme.hoverFill : "transparent"
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on color { ColorAnimation { duration: Style.d(150) } }
                 }
 
                 Text {
@@ -47,8 +47,8 @@ Rectangle {
                     text: (parent.index + 1).toString()
                     color: parent.isActive ? Theme.onPrimaryColor : Theme.onSurfaceColor
                     font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
-                    font.bold: true
-                    Behavior on color { ColorAnimation { duration: 300 } }
+                    font.weight: Fonts.boldWeight
+                    Behavior on color { ColorAnimation { duration: Style.d(300) } }
                 }
 
                 MouseArea {

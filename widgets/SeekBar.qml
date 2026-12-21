@@ -33,8 +33,8 @@ ColumnLayout {
     }
     RowLayout {
         Layout.fillWidth: true
-        Text { text: root.known ? root.fmt(root.player.position) : "--:--"; color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.pointSize: 9 * Fonts.scale }
+        Text { text: root.known ? root.fmt(root.player.position) : "--:--"; color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale }
         Item { Layout.fillWidth: true }
-        Text { text: root.known ? root.fmt(root.player.length) : "--:--"; color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.pointSize: 9 * Fonts.scale }
+        Text { text: root.known ? root.fmt(root.player.length) : "--:--"; color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale }
     }
 }

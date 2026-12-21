@@ -40,13 +40,19 @@ Pick one in Settings > Bar.
   repeating events, alerts, colours) and desktop reminders for upcoming events.
 - **Quick settings**: Wi-Fi and Bluetooth toggles with dropdown lists to switch network or device,
   brightness, volume, TLP power mode (AC / Battery / Auto), sleep, reboot and power off.
-- **Settings window**: Network, Bluetooth, Audio, Bar, Wallpaper & Theme,
-  Notifications, Profile (picture and fingerprints) and About.
+- **Settings window**: Network, Bluetooth, Audio, Bar, Appearance, Wallpaper & Theme,
+  Notifications, Lock screen, Shortcuts, Profile (picture and fingerprints) and About.
+- **Appearance**: pick any installed font (and one for the lock screen), font weight and size,
+  corner rounding, background opacity (with blur), outer margin, spacing, and animation
+  on/off and speed.
+- **Shortcuts**: click a shortcut in Settings and press the new keys; it works right away and is
+  saved to `~/.config/sway/quickshell-shortcuts.conf`.
 - **Notifications**: built-in daemon with a notification center (grouped by app, clear one or all,
-  action buttons), do-not-disturb and a choice of screen position.
+  action buttons), do-not-disturb, a choice of screen position, and an on/off switch per app.
 - **Password prompt**: built-in polkit agent, so programs that need your password can ask for it.
 - **Fingerprints**: add and delete fingers in Settings > Profile.
-- **Lock screen**: unlocks with fingerprint *or* password at the same time.
+- **Lock screen**: unlocks with fingerprint *or* password at the same time. Four clock styles
+  (large, stacked, analog, minimal), clock and login position, with a live preview in Settings.
 - **Login screen**: greetd greeter with your current wallpaper and profile picture,
   fingerprint login and a session / power menu.
 - **Reboot / power off**: confirmation in the middle of a blurred screen, usable with arrow keys and Enter.
@@ -79,7 +85,7 @@ would do. The sections below describe the same steps for doing them by hand.
 Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen).
 
 ## ~/.config/sway/config
-    exec quickshell
+    exec quickshell -n
     bindsym $mod+c exec qs ipc call quicksettings toggle
     bindsym $mod+p exec qs ipc call mediaplayer toggle
     bindsym $mod+t exec qs ipc call themeswitcher toggle      # opens Settings > Wallpaper & Theme
@@ -94,11 +100,19 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     # Blur behind the reboot / power off confirmation and password prompt (SwayFX)
     layer_effects "quickshell-power" blur enable
     layer_effects "quickshell-polkit" blur enable
+    # Blur behind the bar, popups, settings and notifications when made see-through
+    layer_effects "quickshell-bar" blur enable; blur_ignore_transparent enable
+    layer_effects "quickshell-popup" blur enable; blur_ignore_transparent enable
+    layer_effects "quickshell-settings" blur enable; blur_ignore_transparent enable
+    layer_effects "quickshell-notifications" blur enable; blur_ignore_transparent enable
+
+    # Shortcuts changed in Settings > Shortcuts (keep this as the last line)
+    include ~/.config/sway/quickshell-shortcuts.conf
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
 Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpaper.
 
-Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, wallpaper,
-notifications, profile, about), `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
+Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, bar, appearance,
+wallpaper, notifications, lock, shortcuts, profile, about), `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
 `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen

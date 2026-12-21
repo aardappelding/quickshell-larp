@@ -14,7 +14,7 @@ PanelWindow {
     property string side: "center" // "center" or "right"
     property int popupWidth: 300
     property int popupHeight: 300
-    property int radius: 20
+    property int radius: Style.r(20)
     property bool closeButton: true
     default property alias content: holder.data
 
@@ -23,6 +23,7 @@ PanelWindow {
     margins.top: bar.height
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-popup"
     readonly property bool shown: Popups.current === name
     // The window stays mapped all the time (invisible and click-through while
     // closed). Mapping it on first open made the first animation run slow and
@@ -39,13 +40,13 @@ PanelWindow {
 
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: frame; property: "px"; to: 1; duration: 280; easing.type: Easing.OutCubic }
-        NumberAnimation { target: frame; property: "py"; to: 1; duration: 380; easing.type: Easing.OutBack; easing.overshoot: 0.5 }
+        NumberAnimation { target: frame; property: "px"; to: 1; duration: Style.d(280); easing.type: Easing.OutCubic }
+        NumberAnimation { target: frame; property: "py"; to: 1; duration: Style.d(380); easing.type: Easing.OutBack; easing.overshoot: 0.5 }
     }
     ParallelAnimation {
         id: closeAnim
-        NumberAnimation { target: frame; property: "px"; to: 0; duration: 170; easing.type: Easing.InCubic }
-        NumberAnimation { target: frame; property: "py"; to: 0; duration: 200; easing.type: Easing.InCubic }
+        NumberAnimation { target: frame; property: "px"; to: 0; duration: Style.d(170); easing.type: Easing.InCubic }
+        NumberAnimation { target: frame; property: "py"; to: 0; duration: Style.d(200); easing.type: Easing.InCubic }
     }
 
     MouseArea {
@@ -60,12 +61,12 @@ PanelWindow {
     // then stretches down and settles with a slight overshoot.
     Rectangle {
         id: frame
-        x: root.side === "right" ? parent.width - width - 20 : (parent.width - width) / 2
+        x: root.side === "right" ? parent.width - width - Style.margin * 2 : (parent.width - width) / 2
         width: root.popupWidth
         height: root.popupHeight
-        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Style.d(200); easing.type: Easing.OutCubic } }
         radius: root.radius
-        color: Theme.surface
+        color: Style.panel(Theme.surface)
         border.color: Theme.outline
         border.width: 2
 

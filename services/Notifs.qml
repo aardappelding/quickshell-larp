@@ -34,6 +34,17 @@ Singleton {
     }
     function timeOf(n) { return times[n.id] || 0; }
 
+    function appAllowed(app) { return !Settings.notifMuted.includes(app); }
+    function setAppAllowed(app, allowed) {
+        const muted = Settings.notifMuted.filter(a => a !== app);
+        Settings.notifMuted = allowed ? muted : muted.concat([app]);
+        if (!allowed) clearApp(app);
+    }
+    function forgetApp(app) {
+        Settings.notifApps = Settings.notifApps.filter(a => a !== app);
+        Settings.notifMuted = Settings.notifMuted.filter(a => a !== app);
+    }
+
     function show(n) {
         popups = [n].concat(popups.filter(p => p !== n)).slice(0, 6);
     }
@@ -62,6 +73,11 @@ Singleton {
             persistenceSupported: true
 
             onNotification: (n) => {
+                // Remember every app that sent something, for Settings > Notifications.
+                const app = n.appName || "Notification";
+                if (!Settings.notifApps.includes(app)) Settings.notifApps = Settings.notifApps.concat([app]);
+                // Turned off for this app: not tracked, so it is dropped right away.
+                if (Settings.notifMuted.includes(app)) return;
                 n.tracked = true;
                 const t = Object.assign({}, root.times); t[n.id] = Date.now(); root.times = t;
                 if (!n.transient && Popups.current !== "notifications") root.unread++;

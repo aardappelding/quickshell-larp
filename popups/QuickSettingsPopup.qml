@@ -37,10 +37,10 @@ BarPopup {
         id: content
         anchors.fill: parent
         anchors.margins: 20
-        spacing: 15
+        spacing: Style.s(15)
 
         RowLayout {
-            spacing: 15; Layout.fillWidth: true
+            spacing: Style.s(15); Layout.fillWidth: true
             WifiTile {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 expanded: popup.expanded === "wifi"
@@ -60,7 +60,7 @@ BarPopup {
             Layout.fillWidth: true
             Layout.preferredHeight: height
             height: Math.min(listCol.implicitHeight, 5 * 44) + header.height + 24
-            radius: 14
+            radius: Style.r(14)
             color: Theme.surfaceContainer
 
             RowLayout {
@@ -72,12 +72,12 @@ BarPopup {
                         ? (Wifi.scanning ? "Scanning..." : "Wi-Fi networks")
                         : "Bluetooth devices"
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
                 Text {
                     text: "More settings"
                     color: Theme.primary
-                    font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -4
                         cursorShape: Qt.PointingHandCursor
@@ -107,7 +107,7 @@ BarPopup {
                             : (!popup.btAdapter || !popup.btAdapter.enabled ? "Bluetooth is off."
                                : popup.btDevices.length === 0 ? "No paired devices. Pair one in Settings." : "")
                         color: Wifi.error !== "" && popup.expanded === "wifi" ? Theme.danger : Theme.onSurfaceVariantColor
-                        font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                     }
 
                     // Wi-Fi rows
@@ -170,7 +170,7 @@ BarPopup {
                     Layout.fillWidth: true
                     text: "Power mode" + (Power.mode === "auto" ? (Power.onAC ? " · on charger" : " · on battery") : "")
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }
             }
             SegmentedControl {
@@ -190,7 +190,7 @@ BarPopup {
                 text: Power.error
                 color: Theme.danger
                 wrapMode: Text.Wrap
-                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
             }
         }
 

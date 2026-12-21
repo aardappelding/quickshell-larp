@@ -27,14 +27,14 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-notifications"
 
     anchors { top: atTop; bottom: !atTop; left: atLeft; right: atRight }
-    margins { top: bar.height + 8; bottom: 16; left: 16; right: 16 }
+    margins { top: bar.height + 8; bottom: Style.margin + 6; left: Style.margin + 6; right: Style.margin + 6 }
     implicitWidth: 380
     implicitHeight: Math.max(1, column.implicitHeight)
 
     Column {
         id: column
         width: parent.width
-        spacing: 10
+        spacing: Style.s(10)
 
         Repeater {
             model: Notifs.popups
@@ -47,14 +47,14 @@ PanelWindow {
 
                 width: column.width
                 implicitHeight: content.implicitHeight + 24
-                radius: 16
-                color: Theme.surface
+                radius: Style.r(16)
+                color: Style.panel(Theme.surface)
                 border.width: 2
                 border.color: critical ? Theme.danger : Theme.outline
 
                 opacity: 0
                 Component.onCompleted: opacity = 1
-                Behavior on opacity { NumberAnimation { duration: 180 } }
+                Behavior on opacity { NumberAnimation { duration: Style.d(180) } }
 
                 // Expire after the timeout the app asked for (5s by default),
                 // paused while the mouse is over the card. Critical ones stay.
@@ -84,7 +84,7 @@ PanelWindow {
                         Layout.alignment: Qt.AlignTop
                         visible: card.n.image !== "" || card.n.appIcon !== ""
                         implicitWidth: 44; implicitHeight: 44
-                        radius: 10
+                        radius: Style.r(10)
                         color: Theme.surfaceContainer
                         IconImage {
                             anchors.fill: parent
@@ -103,7 +103,7 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 text: card.n.appName || "Notification"
                                 color: Theme.onSurfaceVariantColor
-                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                                 elide: Text.ElideRight
                             }
                             Text {
@@ -122,7 +122,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: card.n.summary
                             color: Theme.onSurfaceColor
-                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: true
+                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: Fonts.boldWeight
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -134,7 +134,7 @@ PanelWindow {
                             textFormat: Text.StyledText
                             color: Theme.onSurfaceColor
                             opacity: 0.85
-                            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                             wrapMode: Text.Wrap
                             maximumLineCount: 5
                             elide: Text.ElideRight

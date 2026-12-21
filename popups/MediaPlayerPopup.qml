@@ -20,7 +20,7 @@ BarPopup {
         visible: popup.player === null
         text: "Nothing is playing"
         color: Theme.onSurfaceColor
-        font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
+        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: Qt.application.font.pointSize * Fonts.scale
     }
 
     ColumnLayout {
@@ -49,7 +49,7 @@ BarPopup {
 
         ClippingRectangle {
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 140; implicitHeight: 140; radius: 16
+            implicitWidth: 140; implicitHeight: 140; radius: Style.r(16)
             color: Theme.surfaceContainer
             Text {
                 anchors.centerIn: parent
@@ -70,13 +70,13 @@ BarPopup {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
             text: popup.player ? (popup.player.trackTitle || "Unknown Title") : ""
             textFormat: Text.PlainText; elide: Text.ElideRight
-            color: Theme.onSurfaceColor; font.family: Fonts.family; font.bold: true; font.pointSize: 12 * Fonts.scale
+            color: Theme.onSurfaceColor; font.family: Fonts.family; font.weight: Fonts.boldWeight; font.pointSize: 12 * Fonts.scale
         }
         Text {
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
             text: popup.player ? (popup.player.trackArtist || popup.player.identity) : ""
             textFormat: Text.PlainText; elide: Text.ElideRight
-            color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+            color: Theme.onSurfaceVariantColor; font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
         }
 
         SeekBar { Layout.fillWidth: true; player: popup.player; active: popup.shown }

@@ -9,7 +9,7 @@ BarPopup {
     name: "calendar"
     popupWidth: Math.round(380 * Fonts.scale)
     popupHeight: Math.round(590 * Fonts.scale)
-    radius: 16
+    radius: Style.r(16)
     focusable: popup.shown && popup.editorOpen
 
     property date today: new Date()
@@ -271,7 +271,7 @@ BarPopup {
                 horizontalAlignment: Text.AlignHCenter
                 text: popup.monthNames[popup.viewMonth] + " " + popup.viewYear
                 color: Theme.onSurfaceColor
-                font.family: Fonts.family; font.bold: true; font.pointSize: 12 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.boldWeight; font.pointSize: 12 * Fonts.scale
                 MouseArea { anchors.fill: parent; onClicked: popup.goToday() }
             }
             Pill { icon: "\uf054"; onClicked: popup.shiftMonth(1) }
@@ -282,7 +282,7 @@ BarPopup {
         GridLayout {
             Layout.fillWidth: true
             columns: 8; columnSpacing: 0; rowSpacing: 0
-            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter; text: "wk"; color: Theme.onSurfaceVariantColor; opacity: 0.6; font.family: Fonts.family; font.pointSize: 9 * Fonts.scale }
+            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; horizontalAlignment: Text.AlignHCenter; text: "wk"; color: Theme.onSurfaceVariantColor; opacity: 0.6; font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale }
             Repeater {
                 model: popup.dayNames
                 Text {
@@ -292,7 +292,7 @@ BarPopup {
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: index >= 5 ? Theme.primary : Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
             }
         }
@@ -335,7 +335,7 @@ BarPopup {
                         text: cell.isWeekNum ? popup.isoWeek(new Date(cell.date.getTime() + 86400000)) : cell.date.getDate()
                         font.family: Fonts.family
                         font.pointSize: (cell.isWeekNum ? 8 : 11) * Fonts.scale
-                        font.bold: cell.isToday || cell.isSelected
+                        font.weight: (cell.isToday || cell.isSelected) ? Fonts.boldWeight : Fonts.weight
                         opacity: cell.isWeekNum ? 0.5 : cell.inMonth ? 1 : 0.35
                         color: cell.isToday ? Theme.onPrimaryColor : cell.isWeekNum ? Theme.onSurfaceVariantColor : Theme.onSurfaceColor
                     }
@@ -388,7 +388,7 @@ BarPopup {
                     text: Qt.formatDate(popup.selectedDate, "ddd d MMM")
                         + (Calendar.loading ? " · syncing..." : "")
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
 
                 Pill {
@@ -403,7 +403,7 @@ BarPopup {
                 Layout.fillWidth: true
                 text: Calendar.lastError
                 color: Theme.primary
-                font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                 wrapMode: Text.Wrap
             }
 
@@ -421,19 +421,19 @@ BarPopup {
                     text: "No events"
                     color: Theme.onSurfaceVariantColor
                     opacity: 0.6
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
 
                 delegate: Rectangle {
                     required property var modelData
                     width: eventList.width
                     implicitHeight: cardLayout.implicitHeight + 20
-                    radius: 12
+                    radius: Style.r(12)
                     color: Theme.surfaceContainer
 
                     Rectangle {
                         width: 4
-                        radius: 2
+                        radius: Style.r(2)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
@@ -455,7 +455,7 @@ BarPopup {
                             Layout.fillWidth: true
                             text: modelData.summary
                             color: Theme.onSurfaceColor
-                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: true
+                            font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: Fonts.boldWeight
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -466,7 +466,7 @@ BarPopup {
                             Layout.fillWidth: true
                             text: "\uf3c5 " + modelData.location
                             color: Theme.onSurfaceVariantColor
-                            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                             elide: Text.ElideRight
                         }
 
@@ -481,7 +481,7 @@ BarPopup {
                                     : "\uf017 " + modelData.start.slice(11, 16) + " - " + modelData.end.slice(11, 16))
                                     + (modelData.recurringEventId || modelData.recurrence ? "  \uf01e" : "")
                                 color: Theme.onSurfaceVariantColor
-                                font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                                 elide: Text.ElideRight
                             }
 
@@ -517,7 +517,7 @@ BarPopup {
                     Layout.fillWidth: true
                     text: popup.editingEventId === "" ? "New event" : "Edit event"
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
 
                 Pill {
@@ -537,7 +537,7 @@ BarPopup {
 
             // Title input
             Rectangle {
-                Layout.fillWidth: true; height: 29; radius: 8
+                Layout.fillWidth: true; height: 29; radius: Style.r(8)
                 color: Theme.surfaceContainer
                 border.width: titleInput.activeFocus ? 1 : 0
                 border.color: Theme.primary
@@ -548,7 +548,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: startInput
                     Keys.onReturnPressed: popup.saveEvent()
@@ -570,7 +570,7 @@ BarPopup {
                 spacing: 6
 
                 Rectangle {
-                    Layout.fillWidth: true; height: 29; radius: 8
+                    Layout.fillWidth: true; height: 29; radius: Style.r(8)
                     color: Theme.surfaceContainer
                     border.width: startInput.activeFocus ? 1 : 0
                     border.color: Theme.primary
@@ -581,7 +581,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         KeyNavigation.tab: endInput
                         Keys.onReturnPressed: popup.saveEvent()
@@ -590,7 +590,7 @@ BarPopup {
                 }
 
                 Rectangle {
-                    Layout.fillWidth: true; height: 29; radius: 8
+                    Layout.fillWidth: true; height: 29; radius: Style.r(8)
                     color: Theme.surfaceContainer
                     border.width: endInput.activeFocus ? 1 : 0
                     border.color: Theme.primary
@@ -601,7 +601,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         KeyNavigation.tab: locationInput
                         Keys.onReturnPressed: popup.saveEvent()
@@ -633,7 +633,7 @@ BarPopup {
 
                 Rectangle {
                     visible: popup.editorRepeatFreq !== "" && popup.editorRepeatEnd === "COUNT"
-                    Layout.fillWidth: true; height: 29; radius: 8
+                    Layout.fillWidth: true; height: 29; radius: Style.r(8)
                     color: Theme.surfaceContainer
                     border.width: countInput.activeFocus ? 1 : 0
                     border.color: Theme.primary
@@ -644,7 +644,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         inputMethodHints: Qt.ImhDigitsOnly
                         clip: true
                         Keys.onReturnPressed: popup.saveEvent()
@@ -662,7 +662,7 @@ BarPopup {
 
                 Rectangle {
                     visible: popup.editorRepeatFreq !== "" && popup.editorRepeatEnd === "UNTIL"
-                    Layout.fillWidth: true; height: 29; radius: 8
+                    Layout.fillWidth: true; height: 29; radius: Style.r(8)
                     color: Theme.surfaceContainer
                     border.width: untilInput.activeFocus ? 1 : 0
                     border.color: Theme.primary
@@ -673,7 +673,7 @@ BarPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 8; anchors.rightMargin: 8
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         clip: true
                         Keys.onReturnPressed: popup.saveEvent()
                         Keys.onEscapePressed: popup.editorOpen = false
@@ -726,7 +726,7 @@ BarPopup {
 
             // Location input
             Rectangle {
-                Layout.fillWidth: true; height: 29; radius: 8
+                Layout.fillWidth: true; height: 29; radius: Style.r(8)
                 color: Theme.surfaceContainer
                 border.width: locationInput.activeFocus ? 1 : 0
                 border.color: Theme.primary
@@ -737,7 +737,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: descInput
                     Keys.onReturnPressed: popup.saveEvent()
@@ -755,7 +755,7 @@ BarPopup {
 
             // Description input
             Rectangle {
-                Layout.fillWidth: true; height: 29; radius: 8
+                Layout.fillWidth: true; height: 29; radius: Style.r(8)
                 color: Theme.surfaceContainer
                 border.width: descInput.activeFocus ? 1 : 0
                 border.color: Theme.primary
@@ -766,7 +766,7 @@ BarPopup {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 8; anchors.rightMargin: 8
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                     clip: true
                     KeyNavigation.tab: titleInput
                     Keys.onReturnPressed: popup.saveEvent()

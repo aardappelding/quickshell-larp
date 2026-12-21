@@ -42,7 +42,7 @@ PanelWindow {
         anchors.fill: parent
         color: Qt.rgba(0, 0, 0, 0.35)
         opacity: root.shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Style.d(180); easing.type: Easing.OutCubic } }
 
         MouseArea {
             anchors.fill: parent
@@ -76,14 +76,14 @@ PanelWindow {
         anchors.centerIn: parent
         width: 380
         height: content.implicitHeight + 56
-        radius: 24
+        radius: Style.r(24)
         color: Theme.surface
         border.color: Theme.outline
         border.width: 2
 
         opacity: dim.opacity
         scale: root.shown ? 1 : 0.9
-        Behavior on scale { NumberAnimation { duration: 260; easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.4 } }
+        Behavior on scale { NumberAnimation { duration: Style.d(260); easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.4 } }
 
         MouseArea { anchors.fill: parent } // clicks on the card don't cancel
 
@@ -109,14 +109,14 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.title
                 color: Theme.onSurfaceColor
-                font.family: Fonts.family; font.pointSize: 16 * Fonts.scale; font.bold: true
+                font.family: Fonts.family; font.pointSize: 16 * Fonts.scale; font.weight: Fonts.boldWeight
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.body
                 color: Theme.onSurfaceVariantColor
-                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
             }
 
             Item { width: 1; height: 4 }
@@ -137,19 +137,19 @@ PanelWindow {
                         required property int index
                         readonly property bool active: root.selected === index
 
-                        width: 140; height: 44; radius: 22
+                        width: 140; height: 44; radius: Style.r(22)
                         color: active ? modelData.fill : Theme.surfaceContainer
                         border.width: 2
                         border.color: active ? modelData.fill : "transparent"
                         scale: active ? 1.04 : 1
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: Style.d(140) } }
+                        Behavior on scale { NumberAnimation { duration: Style.d(140); easing.type: Easing.OutCubic } }
 
                         Text {
                             anchors.centerIn: parent
                             text: btn.modelData.label
                             color: btn.active ? btn.modelData.onFill : Theme.onSurfaceColor
-                            font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: btn.active
+                            font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: (btn.active) ? Fonts.boldWeight : Fonts.weight
                         }
 
                         MouseArea {
@@ -168,7 +168,7 @@ PanelWindow {
                 text: "←/→ select · Enter confirm · Esc cancel"
                 color: Theme.onSurfaceVariantColor
                 opacity: 0.6
-                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
             }
         }
     }

@@ -10,19 +10,19 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight + 32
-    radius: 16
+    radius: Style.r(16)
     color: Theme.surfaceContainer
 
     ColumnLayout {
         id: column
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
-        spacing: 14
+        spacing: Style.s(14)
 
         Text {
             visible: root.title !== ""
             text: root.title
             color: Theme.onSurfaceColor
-            font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.bold: true
+            font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.weight: Fonts.boldWeight
         }
     }
 }

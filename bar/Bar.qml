@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
@@ -13,12 +14,13 @@ PanelWindow {
     readonly property string style: Settings.barStyle
     readonly property bool pills: style !== "segments" && style !== "solid"
     readonly property bool flat: !pills
-    readonly property int radius: 16
-    readonly property int edge: pills ? 20 : 10   // space between the screen edge and the first module
+    readonly property int radius: Style.r(16)
+    readonly property int edge: pills ? Style.margin * 2 : Style.margin   // space between the screen edge and the first module
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: pills ? 46 : 44   // pills: 10 px gap above, none below, so windows sit as close as with the other styles
+    implicitHeight: pills ? 36 + Style.margin : 44   // pills: 10 px gap above, none below, so windows sit as close as with the other styles
     color: "transparent"
+    WlrLayershell.namespace: "quickshell-bar"
 
     // Clicking empty bar space closes an open popup.
     MouseArea { anchors.fill: parent; onClicked: Popups.close() }
@@ -27,7 +29,7 @@ PanelWindow {
     Rectangle {
         visible: bar.style === "solid"
         anchors.fill: parent
-        color: Theme.surface
+        color: Style.panel(Theme.surface)
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 1
@@ -42,7 +44,7 @@ PanelWindow {
         y: -bar.radius
         height: bar.height + bar.radius
         radius: bar.radius
-        color: Theme.surface
+        color: Style.panel(Theme.surface)
         border.color: Theme.outline
         border.width: 1
     }
@@ -62,7 +64,7 @@ PanelWindow {
     Item {
         id: area
         anchors.fill: parent
-        anchors.topMargin: bar.pills ? 10 : 4
+        anchors.topMargin: bar.pills ? Style.margin : 4
         anchors.bottomMargin: bar.pills ? 0 : 4
         anchors.leftMargin: bar.edge
         anchors.rightMargin: bar.edge
@@ -72,12 +74,12 @@ PanelWindow {
             id: leftRow
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            spacing: bar.pills ? 10 : 2
-            LauncherPill { flat: bar.flat }
+            spacing: bar.pills ? Style.s(10) : Style.s(2)
+            LauncherPill { flat: bar.flat; barItem: true }
             Workspaces { flat: bar.flat }
-            CpuPill { flat: bar.flat }
-            TempPill { flat: bar.flat }
-            MemoryPill { flat: bar.flat }
+            CpuPill { flat: bar.flat; barItem: true }
+            TempPill { flat: bar.flat; barItem: true }
+            MemoryPill { flat: bar.flat; barItem: true }
         }
 
         // Center
@@ -93,13 +95,13 @@ PanelWindow {
             id: rightRow
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: bar.pills ? 10 : 2
-            MediaPill { flat: bar.flat }
-            VolumePill { flat: bar.flat }
-            EthernetPill { flat: bar.flat }
-            WifiPill { flat: bar.flat }
-            BatteryPill { flat: bar.flat }
-            QuickSettingsButton { flat: bar.flat }
+            spacing: bar.pills ? Style.s(10) : Style.s(2)
+            MediaPill { flat: bar.flat; barItem: true }
+            VolumePill { flat: bar.flat; barItem: true }
+            EthernetPill { flat: bar.flat; barItem: true }
+            WifiPill { flat: bar.flat; barItem: true }
+            BatteryPill { flat: bar.flat; barItem: true }
+            QuickSettingsButton { flat: bar.flat; barItem: true }
         }
     }
 }

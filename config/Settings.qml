@@ -23,6 +23,18 @@ Singleton {
     property alias notifDnd: data.notifDnd
     property alias notifPosition: data.notifPosition
     property alias avatarVersion: data.avatarVersion
+    property alias notifMuted: data.notifMuted
+    property alias notifApps: data.notifApps
+    property alias rounding: data.rounding
+    property alias panelOpacity: data.panelOpacity
+    property alias outerMargin: data.outerMargin
+    property alias spacing: data.spacing
+    property alias animations: data.animations
+    property alias animSpeed: data.animSpeed
+    property alias shortcuts: data.shortcuts
+    property alias lockClockStyle: data.lockClockStyle
+    property alias lockClockPosition: data.lockClockPosition
+    property alias lockLoginPosition: data.lockLoginPosition
 
     FileView {
         path: Quickshell.statePath("settings.json")
@@ -54,6 +66,25 @@ Singleton {
             property string notifPosition: "top-right"
             // Bumped when the profile picture changes, so images reload it.
             property int avatarVersion: 0
+            // Apps whose notifications are dropped, and every app seen so far.
+            property var notifMuted: []
+            property var notifApps: []
+            // Appearance: corner rounding (1 = default), opacity of panels,
+            // gap between the bar and the screen edges, spacing scale, motion.
+            property real rounding: 1.0
+            property real panelOpacity: 1.0
+            property int outerMargin: 10
+            property real spacing: 1.0
+            property bool animations: true
+            property real animSpeed: 1.0
+            // Keyboard shortcuts changed in Settings: { action id: "Mod4+Shift+n" }
+            property var shortcuts: ({})
+            // Lock screen: clock "large", "stacked", "analog" or "minimal";
+            // clock position "left", "center", "top" or "bottom";
+            // login box position "left", "center" or "right".
+            property string lockClockStyle: "large"
+            property string lockClockPosition: "left"
+            property string lockLoginPosition: "left"
         }
     }
 }

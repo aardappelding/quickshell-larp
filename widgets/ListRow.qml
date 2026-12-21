@@ -13,7 +13,7 @@ Rectangle {
 
     width: parent ? parent.width : 300
     height: 44
-    radius: 10
+    radius: Style.r(10)
     color: highlighted ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, area.containsMouse ? 0.3 : 0.2)
          : area.containsMouse ? Theme.surface : "transparent"
 
@@ -36,14 +36,14 @@ Rectangle {
             text: root.title
             elide: Text.ElideRight
             color: Theme.onSurfaceColor
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: root.highlighted
+            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.weight: (root.highlighted) ? Fonts.boldWeight : Fonts.weight
         }
         Text {
             width: parent.width
             text: root.subtitle
             elide: Text.ElideRight
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 7.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 7.5 * Fonts.scale
         }
     }
     Text {

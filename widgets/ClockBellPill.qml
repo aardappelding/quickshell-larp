@@ -14,8 +14,8 @@ Rectangle {
 
     implicitHeight: 36
     implicitWidth: row.implicitWidth
-    radius: height / 2
-    color: flat ? "transparent" : Theme.surfaceContainer
+    radius: Style.r(height / 2)
+    color: flat ? "transparent" : Style.panel(Theme.surfaceContainer)
 
     Row {
         id: row

@@ -14,7 +14,7 @@ Rectangle {
 
     implicitHeight: 34
     implicitWidth: 240
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: Theme.surfaceHigh
     opacity: enabled ? 1 : 0.6
 
@@ -23,9 +23,9 @@ Rectangle {
         x: 3 + root.index * root.segment
         width: root.segment
         height: root.height - 6
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: Theme.primary
-        Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Style.d(220); easing.type: Easing.OutCubic } }
     }
 
     Row {
@@ -41,8 +41,8 @@ Rectangle {
                     anchors.centerIn: parent
                     text: parent.modelData.label
                     color: parent.index === root.index ? Theme.onPrimaryColor : Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.bold: parent.index === root.index
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.weight: (parent.index === root.index) ? Fonts.boldWeight : Fonts.weight
+                    Behavior on color { ColorAnimation { duration: Style.d(150) } }
                 }
                 MouseArea {
                     anchors.fill: parent

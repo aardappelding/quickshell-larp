@@ -64,12 +64,12 @@ Page {
                 Text {
                     text: "Quickshell LARP"
                     color: Theme.onSurfaceColor
-                    font.family: "Red Hat Display"; font.pointSize: 18 * Fonts.scale; font.weight: Font.Bold
+                    font.family: Fonts.family; font.pointSize: 18 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
                 Text {
                     text: "A Quickshell desktop for SwayFX, made by Leon"
                     color: Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }
                 RowLayout {
                     Layout.topMargin: 6
@@ -82,7 +82,7 @@ Page {
                     Text {
                         text: page.repoLabel
                         color: Theme.primary
-                        font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                         font.underline: linkArea.containsMouse
                         MouseArea {
                             id: linkArea
@@ -137,13 +137,13 @@ Page {
                         Layout.preferredWidth: 110
                         text: modelData.label
                         color: Theme.onSurfaceVariantColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                     }
                     Text {
                         Layout.fillWidth: true
                         text: modelData.value || "…"
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         elide: Text.ElideRight
                     }
                 }
@@ -170,13 +170,13 @@ Page {
                     Layout.preferredWidth: 142
                     text: modelData.label
                     color: Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }
                 Text {
                     Layout.fillWidth: true
                     text: modelData.value || "…"
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }
             }
         }

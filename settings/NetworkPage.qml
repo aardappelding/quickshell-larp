@@ -37,7 +37,7 @@ Page {
             text: Wifi.error
             color: Theme.danger
             wrapMode: Text.Wrap
-            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
         }
 
         ColumnLayout {
@@ -56,7 +56,7 @@ Page {
 
                     Layout.fillWidth: true
                     implicitHeight: col.implicitHeight + 16
-                    radius: 12
+                    radius: Style.r(12)
                     color: net.active ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.15)
                          : rowArea.containsMouse ? Theme.surface : "transparent"
 
@@ -83,13 +83,13 @@ Page {
                                     text: row.net.ssid
                                     elide: Text.ElideRight
                                     color: Theme.onSurfaceColor
-                                    font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: row.net.active
+                                    font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: (row.net.active) ? Fonts.boldWeight : Fonts.weight
                                 }
                                 Text {
                                     text: (row.net.active ? "Connected" : row.net.saved ? "Saved" : row.net.secure ? "Secured" : "Open")
                                         + " · " + row.net.signal + "%"
                                     color: Theme.onSurfaceVariantColor
-                                    font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                                 }
                             }
                             Text {
@@ -144,7 +144,7 @@ Page {
             Layout.fillWidth: true
             text: Network.wifiText + (Network.ethText !== "" ? "\n\n" + Network.ethText : "")
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
             lineHeight: 1.2
         }
 

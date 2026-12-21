@@ -35,6 +35,6 @@ Slider {
         border.width: 3
         border.color: Theme.surface
         opacity: control.enabled ? 1 : 0.5
-        Behavior on width { NumberAnimation { duration: 100 } }
+        Behavior on width { NumberAnimation { duration: Style.d(100) } }
     }
 }

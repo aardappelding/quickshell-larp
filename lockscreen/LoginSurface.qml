@@ -29,6 +29,9 @@ Item {
     signal fingerprintRequested()
 
     property string fontFamily: "Red Hat Display"
+    property string clockStyle: "large"      // large, stacked, analog, minimal
+    property string clockPosition: "left"    // left, center, top, bottom
+    property string loginPosition: "left"    // left, center, right
 
     function showLogin() {
         loginShown = true;
@@ -87,38 +90,188 @@ Item {
     }
 
     // ---- Clock screen ----
-    Column {
+    // clockStyle: "large", "stacked", "analog" or "minimal"
+    // clockPosition: "left", "center", "top" or "bottom"
+    Item {
         id: clock
-        anchors.verticalCenter: parent.verticalCenter
-        x: 120 - (root.loginShown ? 60 : 0)
+        width: face.width; height: face.height
+        readonly property int pad: 120
+        x: root.clockPosition === "left" ? pad : (root.width - width) / 2
+        y: root.clockPosition === "top" ? pad * 0.8
+         : root.clockPosition === "bottom" ? root.height - height - pad * 0.8
+         : (root.height - height) / 2
         opacity: root.loginShown ? 0 : 1
         visible: opacity > 0
-        spacing: -15
         Behavior on opacity { NumberAnimation { duration: 250 } }
-        Behavior on x { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        // Slides away a little as the login area appears.
+        transform: Translate {
+            x: root.clockPosition === "left" && root.loginShown ? -60 : 0
+            y: root.loginShown ? (root.clockPosition === "bottom" ? 40 : root.clockPosition === "top" ? -40 : 0) : 0
+            Behavior on x { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        }
 
         property date now: new Date()
         Timer { interval: 1000; running: true; repeat: true; onTriggered: clock.now = new Date() }
+        readonly property string dateText: Qt.locale("en_US").toString(clock.now, "dddd, MMMM dd, yyyy")
+        readonly property int align: root.clockPosition === "left" ? Text.AlignLeft : Text.AlignHCenter
 
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(clock.now, root.use24h ? "hh:mm" : "h:mm")
-            color: "white"
-            font.family: root.fontFamily; font.pixelSize: 120; font.weight: Font.Black
+        Loader {
+            id: face
+            sourceComponent: root.clockStyle === "stacked" ? stackedClock
+                           : root.clockStyle === "analog" ? analogClock
+                           : root.clockStyle === "minimal" ? minimalClock
+                           : largeClock
         }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale("en_US").toString(clock.now, "dddd, MMMM dd, yyyy")
-            color: "white"
-            font.family: root.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold
+
+        Component {
+            id: largeClock
+            Column {
+                spacing: -15
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(clock.now, root.use24h ? "hh:mm" : "h:mm")
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 120; font.weight: Font.Black
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: clock.dateText
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        Component {
+            id: stackedClock
+            Column {
+                spacing: -40
+                Text {
+                    width: Math.max(implicitWidth, 300)
+                    horizontalAlignment: clock.align
+                    text: Qt.formatTime(clock.now, root.use24h ? "hh" : "h")
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 170; font.weight: Font.Black
+                }
+                Text {
+                    width: Math.max(implicitWidth, 300)
+                    horizontalAlignment: clock.align
+                    text: Qt.formatTime(clock.now, "mm")
+                    color: root.accent
+                    font.family: root.fontFamily; font.pixelSize: 170; font.weight: Font.Black
+                }
+                Text {
+                    width: Math.max(implicitWidth, 300)
+                    horizontalAlignment: clock.align
+                    topPadding: 30
+                    text: Qt.locale("en_US").toString(clock.now, "dddd d MMMM")
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 22; font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        Component {
+            id: minimalClock
+            Row {
+                spacing: 18
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Qt.formatTime(clock.now, root.use24h ? "hh:mm" : "h:mm")
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 64; font.weight: Font.Light
+                }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 2; height: 54; color: root.accent }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        text: Qt.locale("en_US").toString(clock.now, "dddd")
+                        color: "white"
+                        font.family: root.fontFamily; font.pixelSize: 22; font.weight: Font.DemiBold
+                    }
+                    Text {
+                        text: Qt.locale("en_US").toString(clock.now, "MMMM d, yyyy")
+                        color: "white"; opacity: 0.8
+                        font.family: root.fontFamily; font.pixelSize: 18
+                    }
+                }
+            }
+        }
+
+        Component {
+            id: analogClock
+            Column {
+                spacing: 22
+                Item {
+                    id: dial
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 260; height: 260
+                    readonly property real hours: clock.now.getHours() % 12 + clock.now.getMinutes() / 60
+                    readonly property real minutes: clock.now.getMinutes() + clock.now.getSeconds() / 60
+                    readonly property real seconds: clock.now.getSeconds()
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: Qt.rgba(0, 0, 0, 0.35)
+                        border.width: 3; border.color: "white"
+                    }
+                    // Hour marks
+                    Repeater {
+                        model: 12
+                        Item {
+                            required property int index
+                            anchors.fill: parent
+                            rotation: index * 30
+                            Rectangle {
+                                x: (parent.width - width) / 2; y: 14
+                                width: index % 3 === 0 ? 6 : 3; height: index % 3 === 0 ? 22 : 12
+                                radius: width / 2
+                                color: "white"
+                            }
+                        }
+                    }
+                    component Hand: Item {
+                        property real angle: 0
+                        property real length: 80
+                        property real thickness: 6
+                        property color handColor: "white"
+                        anchors.fill: parent
+                        rotation: angle
+                        Rectangle {
+                            x: (parent.width - width) / 2; y: parent.height / 2 - parent.length
+                            width: parent.thickness; height: parent.length + 12
+                            radius: width / 2
+                            color: parent.handColor
+                        }
+                    }
+                    Hand { angle: dial.hours * 30; length: 64; thickness: 8 }
+                    Hand { angle: dial.minutes * 6; length: 96; thickness: 6 }
+                    Hand { angle: dial.seconds * 6; length: 104; thickness: 2; handColor: root.accent }
+                    Rectangle { anchors.centerIn: parent; width: 14; height: 14; radius: 7; color: root.accent }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: clock.dateText
+                    color: "white"
+                    font.family: root.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold
+                }
+            }
         }
     }
 
     // ---- Login screen ----
+    // loginPosition: "left", "center" or "right". The extra buttons sit at the
+    // screen edge on the same side (left when centred).
     Column {
         id: menu
         anchors.verticalCenter: parent.verticalCenter
-        x: 40
+        // Right next to the login area: on its left, or on its right when it sits on the right.
+        x: root.loginPosition === "right" ? login.baseX + login.width + 60 : login.baseX - 60 - width
+        // Read by MenuButton: tooltip side and font.
+        readonly property bool tipLeft: root.loginPosition === "right"
+        readonly property string fontFamily: root.fontFamily
         spacing: 10
         opacity: login.opacity
         visible: opacity > 0
@@ -127,7 +280,13 @@ Item {
     Column {
         id: login
         anchors.verticalCenter: parent.verticalCenter
-        x: 140 + (root.loginShown ? 0 : -40)
+        readonly property real slide: root.loginShown ? 0 : (root.loginPosition === "right" ? 40 : root.loginPosition === "center" ? 0 : -40)
+        readonly property real baseX: root.loginPosition === "right" ? root.width - 140 - width
+          : root.loginPosition === "center" ? (root.width - width) / 2
+          : 140
+        x: baseX + slide
+        scale: root.loginPosition === "center" && !root.loginShown ? 0.95 : 1
+        Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         spacing: 10
         opacity: root.loginShown ? 1 : 0
         visible: opacity > 0

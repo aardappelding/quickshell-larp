@@ -10,7 +10,7 @@ Item {
 
     ClippingRectangle {
         anchors.fill: parent; anchors.margins: 5
-        radius: 12
+        radius: Style.r(12)
         color: Theme.surfaceContainer
         border.width: 3
         border.color: root.selected || area.containsMouse ? Theme.primary : "transparent"

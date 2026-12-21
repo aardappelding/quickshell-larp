@@ -12,7 +12,7 @@ Rectangle {
     function focusInput() { input.forceActiveFocus() }
 
     implicitWidth: 220; implicitHeight: 34
-    radius: 10
+    radius: Style.r(10)
     color: Theme.surface
     border.width: input.activeFocus ? 2 : 1
     border.color: input.activeFocus ? Theme.primary : Qt.rgba(1, 1, 1, 0.08)
@@ -25,7 +25,7 @@ Rectangle {
         color: Theme.onSurfaceColor
         selectionColor: Theme.primary
         selectedTextColor: Theme.onPrimaryColor
-        font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
         clip: true
         onAccepted: root.accepted()
 

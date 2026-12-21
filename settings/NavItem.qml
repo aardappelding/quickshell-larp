@@ -12,9 +12,9 @@ Rectangle {
 
     width: parent ? parent.width : 220
     height: 42
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: selected ? Theme.primary : area.containsMouse ? Theme.surfaceHigh : "transparent"
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Style.d(120) } }
 
     Text {
         id: iconText
@@ -31,7 +31,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
         color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
-        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale
+        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 11 * Fonts.scale
     }
     MouseArea {
         id: area

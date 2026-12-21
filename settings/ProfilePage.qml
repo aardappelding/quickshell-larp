@@ -43,7 +43,7 @@ Page {
                     visible: face.status !== Image.Ready
                     text: Profile.username.charAt(0).toUpperCase()
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 32 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 32 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
             }
 
@@ -53,14 +53,14 @@ Page {
                 Text {
                     text: Profile.username
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
                 Text {
                     Layout.fillWidth: true
                     text: "Saved as ~/.face (cropped to a square)."
                     color: Theme.onSurfaceVariantColor
                     wrapMode: Text.Wrap
-                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                 }
                 Pill {
                     Layout.topMargin: 4
@@ -74,7 +74,7 @@ Page {
                     text: Profile.error
                     color: Theme.danger
                     wrapMode: Text.Wrap
-                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                 }
             }
         }
@@ -87,7 +87,7 @@ Page {
             Layout.fillWidth: true
             text: "Or use one of your wallpapers."
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
         }
 
         Flow {
@@ -196,12 +196,12 @@ Page {
                     Text {
                         text: "Adding " + Fingerprint.label(Fingerprint.enrolling).toLowerCase()
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: true
+                        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: Fonts.boldWeight
                     }
                     Text {
                         text: Fingerprint.status
                         color: Fingerprint.statusIsError ? Theme.danger : Theme.onSurfaceVariantColor
-                        font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                     }
                 }
                 Pill { text: "Cancel"; onClicked: Fingerprint.cancel() }
@@ -216,14 +216,14 @@ Page {
                     height: parent.height; radius: 3
                     color: Theme.primary
                     width: parent.width * (Fingerprint.stages > 0 ? Math.min(1, Fingerprint.passed / Fingerprint.stages) : 0)
-                    Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: Style.d(250); easing.type: Easing.OutCubic } }
                 }
             }
             Text {
                 visible: Fingerprint.stages > 0
                 text: Fingerprint.passed + " of " + Fingerprint.stages + " touches"
                 color: Theme.onSurfaceVariantColor
-                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
             }
         }
 
@@ -232,7 +232,7 @@ Page {
             visible: Fingerprint.enrolling === "" && Fingerprint.status !== ""
             text: Fingerprint.status
             color: Fingerprint.statusIsError ? Theme.danger : Theme.primary
-            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
         }
     }
 

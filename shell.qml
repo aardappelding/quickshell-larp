@@ -9,7 +9,8 @@ import qs.services
 
 ShellRoot {
     // Start the profile service so the greeter copy stays in sync.
-    Component.onCompleted: Profile.syncGreeter()
+    // Shortcuts: put the keys changed in Settings back in place in sway.
+    Component.onCompleted: { Profile.syncGreeter(); Shortcuts.loaded; }
 
     Bar { id: topBar }
 

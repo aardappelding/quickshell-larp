@@ -34,7 +34,7 @@ Page {
             visible: !page.adapter
             text: "No Bluetooth adapter found. Is bluetoothd running?"
             color: Theme.danger
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
         }
 
         SettingsItem {
@@ -66,7 +66,7 @@ Page {
             visible: page.devices.length === 0
             text: "No devices yet. Turn on search to find some."
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
         }
 
         Repeater {
@@ -94,13 +94,13 @@ Page {
                         text: row.dev.name || row.dev.address
                         elide: Text.ElideRight
                         color: Theme.onSurfaceColor
-                        font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.bold: row.dev.connected
+                        font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: (row.dev.connected) ? Fonts.boldWeight : Fonts.weight
                     }
                     Text {
                         text: (row.dev.pairing ? "Pairing..." : row.dev.connected ? "Connected" : row.dev.paired ? "Paired" : "Not paired")
                             + (row.dev.batteryAvailable ? " · " + Math.round(row.dev.battery * 100) + "% battery" : "")
                         color: Theme.onSurfaceVariantColor
-                        font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                     }
                 }
                 Pill {

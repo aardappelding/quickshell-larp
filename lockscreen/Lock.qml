@@ -115,6 +115,9 @@ Scope {
                 use24h: Settings.use24h
                 accent: Theme.primary
                 fontFamily: Fonts.lockFamily
+                clockStyle: Settings.lockClockStyle
+                clockPosition: Settings.lockClockPosition
+                loginPosition: Settings.lockLoginPosition
                 busy: root.busy
                 busyText: "Unlocking"
                 message: root.message

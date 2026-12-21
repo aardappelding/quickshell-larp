@@ -20,7 +20,8 @@ Rectangle {
 
     Rectangle {
         visible: area.containsMouse && root.tooltip !== ""
-        anchors.left: parent.right; anchors.leftMargin: 8
+        // Opens to the left when the buttons sit on the right side of the screen.
+        x: root.parent && root.parent.tipLeft ? -width - 8 : root.width + 8
         anchors.verticalCenter: parent.verticalCenter
         width: tip.implicitWidth + 16; height: 26; radius: 5
         color: "black"
@@ -29,7 +30,7 @@ Rectangle {
             anchors.centerIn: parent
             text: root.tooltip
             color: "white"
-            font.family: "Red Hat Display"; font.pixelSize: 12
+            font.family: root.parent && root.parent.fontFamily ? root.parent.fontFamily : "Red Hat Display"; font.pixelSize: 12
         }
     }
 

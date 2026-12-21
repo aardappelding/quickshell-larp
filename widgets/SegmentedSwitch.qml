@@ -15,7 +15,7 @@ Rectangle {
 
     implicitWidth: segmentWidth * 2 + 6
     implicitHeight: 30
-    radius: height / 2
+    radius: Style.r(height / 2)
     color: Theme.surfaceHigh
     border.color: mouse.containsMouse ? Theme.primary : "transparent"
     border.width: 1
@@ -25,10 +25,10 @@ Rectangle {
         y: 3
         width: root.segmentWidth
         height: root.height - 6
-        radius: height / 2
+        radius: Style.r(height / 2)
         color: Theme.primary
         x: root.rightSelected ? root.width - width - 3 : 3
-        Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Style.d(220); easing.type: Easing.OutCubic } }
     }
 
     Text {
@@ -39,8 +39,8 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: (root.leftIcon !== "" ? root.leftIcon + "  " : "") + root.leftText
         color: root.rightSelected ? Theme.onSurfaceVariantColor : Theme.onPrimaryColor
-        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
-        Behavior on color { ColorAnimation { duration: 180 } }
+        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
+        Behavior on color { ColorAnimation { duration: Style.d(180) } }
     }
 
     Text {
@@ -51,8 +51,8 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: (root.rightIcon !== "" ? root.rightIcon + "  " : "") + root.rightText
         color: root.rightSelected ? Theme.onPrimaryColor : Theme.onSurfaceVariantColor
-        font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale
-        Behavior on color { ColorAnimation { duration: 180 } }
+        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
+        Behavior on color { ColorAnimation { duration: Style.d(180) } }
     }
 
     MouseArea {

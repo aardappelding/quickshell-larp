@@ -47,4 +47,36 @@ Page {
             }
         }
     }
+
+    SettingsCard {
+        title: "Apps"
+
+        Text {
+            Layout.fillWidth: true
+            visible: Settings.notifApps.length === 0
+            text: "Apps show up here after they send their first notification."
+            color: Theme.onSurfaceVariantColor
+            wrapMode: Text.Wrap
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
+        }
+
+        Repeater {
+            model: Settings.notifApps.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+            SettingsItem {
+                required property string modelData
+                title: modelData
+                description: Notifs.appAllowed(modelData) ? "Notifications are shown." : "Notifications from this app are dropped."
+                Pill {
+                    flat: true
+                    icon: "󰆴"
+                    tooltipText: "Forget this app"
+                    onClicked: Notifs.forgetApp(modelData)
+                }
+                ToggleSwitch {
+                    checked: Notifs.appAllowed(modelData)
+                    onToggled: Notifs.setAppAllowed(modelData, !checked)
+                }
+            }
+        }
+    }
 }

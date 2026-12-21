@@ -30,7 +30,7 @@ Page {
                 : "Preset colour scheme."
             color: Settings.themeName === "Wallpaper" && Wallpapers.error !== "" ? Theme.danger : Theme.onSurfaceVariantColor
             wrapMode: Text.Wrap
-            font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
         }
     }
 
@@ -55,7 +55,7 @@ Page {
         Text {
             text: "Folder: " + Settings.wallpaperDir
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
         }
 
         GridLayout {
@@ -78,7 +78,7 @@ Page {
             visible: Wallpapers.files.length === 0
             text: "No images in " + Settings.wallpaperDir
             color: Theme.onSurfaceVariantColor
-            font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
+            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: Qt.application.font.pointSize * Fonts.scale
         }
     }
 }

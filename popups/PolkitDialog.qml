@@ -60,7 +60,7 @@ Scope {
             anchors.fill: parent
             color: Qt.rgba(0, 0, 0, 0.35)
             opacity: root.shown ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Style.d(180); easing.type: Easing.OutCubic } }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         }
 
@@ -69,13 +69,13 @@ Scope {
             anchors.centerIn: parent
             width: 420
             height: content.implicitHeight + 56
-            radius: 24
+            radius: Style.r(24)
             color: Theme.surface
             border.color: Theme.outline
             border.width: 2
             opacity: dim.opacity
             scale: root.shown ? 1 : 0.9
-            Behavior on scale { NumberAnimation { duration: 260; easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.4 } }
+            Behavior on scale { NumberAnimation { duration: Style.d(260); easing.type: root.shown ? Easing.OutBack : Easing.InCubic; easing.overshoot: 1.4 } }
 
             Column {
                 id: content
@@ -99,7 +99,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Authentication required"
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.bold: true
+                    font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
 
                 Text {
@@ -108,19 +108,19 @@ Scope {
                     wrapMode: Text.Wrap
                     text: root.flow ? root.flow.message : ""
                     color: Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "as " + Profile.username
                     color: Theme.onSurfaceVariantColor; opacity: 0.7
-                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                 }
 
                 // Password field
                 Rectangle {
-                    width: parent.width; height: 44; radius: 22
+                    width: parent.width; height: 44; radius: Style.r(22)
                     color: Theme.surfaceContainer
                     border.width: 2
                     border.color: root.error !== "" ? Theme.danger : field.activeFocus ? Theme.primary : "transparent"
@@ -137,7 +137,7 @@ Scope {
                         focus: true
                         color: Theme.onSurfaceColor
                         selectionColor: Theme.primary
-                        font.family: Fonts.family; font.pointSize: 11 * Fonts.scale
+                        font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 11 * Fonts.scale
                         clip: true
                         onAccepted: root.submit()
                         Keys.onEscapePressed: root.cancel()
@@ -166,7 +166,7 @@ Scope {
                         : root.busy ? "Checking…"
                         : root.flow ? root.flow.supplementaryMessage : ""
                     color: root.error !== "" || (root.flow && root.flow.supplementaryIsError) ? Theme.danger : Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                 }
 
                 Row {
@@ -181,7 +181,7 @@ Scope {
                         Rectangle {
                             id: btn
                             required property var modelData
-                            width: 150; height: 44; radius: 22
+                            width: 150; height: 44; radius: Style.r(22)
                             color: modelData.primary ? Theme.primary : (hover.containsMouse ? Theme.surfaceContainer : "transparent")
                             border.width: 2
                             border.color: modelData.primary ? Theme.primary : Theme.surfaceContainer
@@ -190,7 +190,7 @@ Scope {
                                 anchors.centerIn: parent
                                 text: btn.modelData.label
                                 color: btn.modelData.primary ? Theme.onPrimaryColor : Theme.onSurfaceColor
-                                font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.bold: btn.modelData.primary
+                                font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: (btn.modelData.primary) ? Fonts.boldWeight : Fonts.weight
                             }
                             MouseArea {
                                 id: hover
@@ -207,7 +207,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Enter authenticate · Esc cancel"
                     color: Theme.onSurfaceVariantColor; opacity: 0.6
-                    font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
                 }
             }
         }

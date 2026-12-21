@@ -76,7 +76,7 @@ Page {
                 horizontalAlignment: Text.AlignHCenter
                 text: Settings.workspaceCount
                 color: Theme.onSurfaceColor
-                font.family: Fonts.family; font.pointSize: 11 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 11 * Fonts.scale
             }
             Pill { text: "+"; onClicked: Settings.workspaceCount = Math.min(10, Settings.workspaceCount + 1) }
         }

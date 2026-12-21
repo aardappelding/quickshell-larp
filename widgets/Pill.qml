@@ -14,16 +14,18 @@ Rectangle {
     property bool flat: false
     // Background on hover while flat (a lighter shade when the pill sits inside another pill).
     property color hoverColor: Theme.hoverFill
+    // In the bar: the background follows the panel opacity setting.
+    property bool barItem: false
     readonly property alias hovered: mouseArea.containsMouse
     signal clicked()
     signal rightClicked()
 
     implicitHeight: 36
     implicitWidth: layout.implicitWidth + 24
-    radius: height / 2
-    color: !flat ? Theme.surfaceContainer
+    radius: Style.r(height / 2)
+    color: !flat ? (barItem ? Style.panel(Theme.surfaceContainer) : Theme.surfaceContainer)
          : mouseArea.containsMouse ? hoverColor : "transparent"
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorAnimation { duration: Style.d(150) } }
 
     border.color: !flat && mouseArea.containsMouse ? Theme.primary : "transparent"
     border.width: 2
@@ -45,7 +47,7 @@ Rectangle {
             visible: root.text !== ""
             text: root.text
             textFormat: Text.PlainText
-            font.family: Fonts.family 
+            font.family: Fonts.family; font.weight: Fonts.weight 
             font.pointSize: 12 * Fonts.scale
             color: root.textColor
         }
@@ -84,14 +86,14 @@ Rectangle {
                 color: Theme.surface
                 border.color: Theme.outline
                 border.width: 2
-                radius: 8
+                radius: Style.r(8)
                 Text {
                     id: tipLabel
                     anchors.centerIn: parent
                     text: root.tooltipText
                     textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: Qt.application.font.pointSize * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: Qt.application.font.pointSize * Fonts.scale
                 }
             }
         }

@@ -1,6 +1,7 @@
 {
-    "family": "Fira Code",
+    "family": "Red Hat Display",
     "iconFamily": "Symbols Nerd Font",
     "lockFamily": "Red Hat Display",
-    "scale": 1.0
+    "scale": 1,
+    "weight": 500
 }

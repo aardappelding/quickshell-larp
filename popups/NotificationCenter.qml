@@ -56,7 +56,7 @@ BarPopup {
                 Layout.fillWidth: true
                 text: "Notifications"
                 color: Theme.onSurfaceColor
-                font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.bold: true
+                font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.weight: Fonts.boldWeight
             }
             Pill {
                 visible: Notifs.history.length > 0
@@ -80,12 +80,12 @@ BarPopup {
                 Text {
                     text: "Do not disturb"
                     color: Theme.onSurfaceColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
                 Text {
                     text: Settings.notifDnd ? "Only urgent ones pop up; the rest wait here." : "Notifications pop up on screen."
                     color: Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
                 }
             }
             ToggleSwitch {
@@ -115,7 +115,7 @@ BarPopup {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "No notifications"
                     color: Theme.onSurfaceVariantColor
-                    font.family: Fonts.family; font.pointSize: 10 * Fonts.scale
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
             }
         }
@@ -156,13 +156,13 @@ BarPopup {
                                 Layout.fillWidth: true
                                 text: group.modelData.app + (group.modelData.items.length > 1 ? "  ·  " + group.modelData.items.length : "")
                                 color: Theme.onSurfaceVariantColor
-                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale; font.bold: true
+                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale; font.weight: Fonts.boldWeight
                                 elide: Text.ElideRight
                             }
                             Text {
                                 text: "Clear"
                                 color: clearGroup.containsMouse ? Theme.danger : Theme.onSurfaceVariantColor
-                                font.family: Fonts.family; font.pointSize: 8.5 * Fonts.scale
+                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                                 MouseArea {
                                     id: clearGroup
                                     anchors.fill: parent; anchors.margins: -6
@@ -184,7 +184,7 @@ BarPopup {
 
                                 Layout.fillWidth: true
                                 implicitHeight: row.implicitHeight + 20
-                                radius: 14
+                                radius: Style.r(14)
                                 color: Theme.surfaceContainer
                                 border.width: critical ? 2 : 0
                                 border.color: Theme.danger
@@ -193,7 +193,7 @@ BarPopup {
                                 property real dragX: 0
                                 transform: Translate { x: card.dragX }
                                 opacity: 1 - Math.min(0.8, Math.abs(dragX) / width)
-                                Behavior on dragX { enabled: !swipe.drag.active; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                Behavior on dragX { enabled: !swipe.drag.active; NumberAnimation { duration: Style.d(160); easing.type: Easing.OutCubic } }
 
                                 MouseArea {
                                     id: swipe
@@ -228,7 +228,7 @@ BarPopup {
                                         Layout.alignment: Qt.AlignTop
                                         visible: card.n.image !== ""
                                         implicitWidth: 40; implicitHeight: 40
-                                        radius: 8
+                                        radius: Style.r(8)
                                         color: Theme.surface
                                         IconImage { anchors.fill: parent; source: card.n.image }
                                     }
@@ -244,7 +244,7 @@ BarPopup {
                                                 Layout.fillWidth: true
                                                 text: card.n.summary
                                                 color: Theme.onSurfaceColor
-                                                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
+                                                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.weight: Fonts.boldWeight
                                                 wrapMode: Text.Wrap
                                                 maximumLineCount: 2
                                                 elide: Text.ElideRight
@@ -252,7 +252,7 @@ BarPopup {
                                             Text {
                                                 text: popup.ago(card.n)
                                                 color: Theme.onSurfaceVariantColor
-                                                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                                                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
                                             }
                                             Text {
                                                 text: "✕"
@@ -274,7 +274,7 @@ BarPopup {
                                             textFormat: Text.StyledText
                                             color: Theme.onSurfaceColor
                                             opacity: 0.85
-                                            font.family: Fonts.family; font.pointSize: 9 * Fonts.scale
+                                            font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                                             wrapMode: Text.Wrap
                                             maximumLineCount: 4
                                             elide: Text.ElideRight

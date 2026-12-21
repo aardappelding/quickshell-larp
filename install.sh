@@ -163,7 +163,7 @@ else warn "no ~/.face yet: pick a profile picture later in Settings > Profile"; 
 step "Sway config ($SWAY_CONFIG)"
 SWAY_BLOCK="# >>> quickshell-larp >>>
 # Added by quickshell-larp install.sh. Remove this block to undo.
-exec quickshell
+exec quickshell -n
 bindsym \$mod+c exec qs ipc call quicksettings toggle
 bindsym \$mod+p exec qs ipc call mediaplayer toggle
 bindsym \$mod+t exec qs ipc call themeswitcher toggle
@@ -177,6 +177,12 @@ bindsym XF86AudioPrev exec qs ipc call mediaplayer previous
 # Blur behind the power confirmation and password prompt (SwayFX)
 layer_effects \"quickshell-power\" blur enable
 layer_effects \"quickshell-polkit\" blur enable
+layer_effects \"quickshell-bar\" blur enable; blur_ignore_transparent enable
+layer_effects \"quickshell-popup\" blur enable; blur_ignore_transparent enable
+layer_effects \"quickshell-settings\" blur enable; blur_ignore_transparent enable
+layer_effects \"quickshell-notifications\" blur enable; blur_ignore_transparent enable
+# Shortcuts changed in Settings > Shortcuts (written by the shell)
+include ~/.config/sway/quickshell-shortcuts.conf
 # <<< quickshell-larp <<<"
 if [ ! -f "$SWAY_CONFIG" ]; then
     warn "no sway config found. Copy /etc/sway/config to $SWAY_CONFIG first, then run this again."
@@ -201,6 +207,14 @@ else
             sed 's/^/      line /' <<< "$bars"
         fi
     fi
+fi
+# The block includes this file; sway refuses a missing include, so start it empty.
+SC_FILE="$(dirname "$SWAY_CONFIG")/quickshell-shortcuts.conf"
+if [ -f "$SWAY_CONFIG" ] && [ ! -f "$SC_FILE" ]; then
+    if [ "$DRY" = 1 ]; then echo "  [dry-run] create $SC_FILE"
+    else printf '%s\n' "# Written by Quickshell (Settings > Shortcuts). Changes here are overwritten." \
+        'mode "quickshell-record" {' '    bindsym --release Mod4+Escape mode default' '}' > "$SC_FILE"; fi
+    ok "created $SC_FILE"
 fi
 
 # ---------- 6. matugen ----------

@@ -15,9 +15,9 @@ Rectangle {
     signal secondaryClicked()
 
     implicitHeight: 60
-    radius: 14
+    radius: Style.r(14)
     color: active ? Theme.primary : Theme.surfaceHigh
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorAnimation { duration: Style.d(150) } }
 
     readonly property color fg: active ? Theme.onPrimaryColor : Theme.onSurfaceColor
 
@@ -41,7 +41,7 @@ Rectangle {
                 width: parent.width
                 text: root.label
                 color: root.fg
-                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.bold: true
+                font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.weight: Fonts.boldWeight
                 elide: Text.ElideRight
             }
             Text {
@@ -50,7 +50,7 @@ Rectangle {
                 text: root.sublabel
                 color: root.fg
                 opacity: 0.8
-                font.family: Fonts.family; font.pointSize: 8 * Fonts.scale
+                font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
                 elide: Text.ElideRight
             }
         }
@@ -78,7 +78,7 @@ Rectangle {
 
         Rectangle {
             anchors.fill: parent; anchors.margins: 6
-            radius: 10
+            radius: Style.r(10)
             color: root.fg
             opacity: chevArea.containsMouse || root.expanded ? 0.15 : 0
         }
@@ -88,7 +88,7 @@ Rectangle {
             color: root.fg
             font.family: Fonts.iconFamily; font.pointSize: 9 * Fonts.scale
             rotation: root.expanded ? 180 : 0
-            Behavior on rotation { NumberAnimation { duration: 180 } }
+            Behavior on rotation { NumberAnimation { duration: Style.d(180) } }
         }
         MouseArea {
             id: chevArea
