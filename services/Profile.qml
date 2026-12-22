@@ -52,7 +52,9 @@ Singleton {
         interval: 500
         onTriggered: {
             sync.command = ["sh", Quickshell.shellPath("scripts/greeter-sync.sh"),
-                            Settings.wallpaper, Settings.use24h ? "true" : "false", String(Theme.primary)];
+                            Settings.wallpaper, Settings.use24h ? "true" : "false", String(Theme.primary),
+                            Settings.lockClockStyle, Settings.lockClockPosition, Settings.lockLoginPosition,
+                            Fonts.lockFamily];
             if (!sync.running) sync.running = true;
             checkGreeter.running = true;
         }
@@ -70,6 +72,13 @@ Singleton {
         function onUse24hChanged() { root.syncGreeter() }
         function onThemeNameChanged() { root.syncGreeter() }
         function onWallpaperPaletteChanged() { root.syncGreeter() }
+        function onLockClockStyleChanged() { root.syncGreeter() }
+        function onLockClockPositionChanged() { root.syncGreeter() }
+        function onLockLoginPositionChanged() { root.syncGreeter() }
+    }
+    Connections {
+        target: Fonts
+        function onLockFamilyChanged() { root.syncGreeter() }
     }
     // Also re-sync now and then, e.g. right after greeter/install.sh created the folder.
     Timer { interval: 300000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.syncGreeter() }

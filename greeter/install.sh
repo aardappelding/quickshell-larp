@@ -15,7 +15,7 @@ command -v cage >/dev/null || xbps-install -Sy cage
 # Greeter files (only the shared login UI, not your whole shell).
 install -d -m 755 /etc/greetd/qs-greeter/lockscreen
 install -m 644 "$here/shell.qml" /etc/greetd/qs-greeter/shell.qml
-install -m 644 "$repo/lockscreen/LoginSurface.qml" "$repo/lockscreen/MenuButton.qml" /etc/greetd/qs-greeter/lockscreen/
+install -m 644 "$repo/lockscreen/LoginSurface.qml" "$repo/lockscreen/MenuButton.qml" "$repo/lockscreen/SleepWatch.qml" /etc/greetd/qs-greeter/lockscreen/
 install -m 755 "$here/qs-skip-fprint.sh" /etc/greetd/qs-skip-fprint.sh
 
 [ -f /etc/greetd/config.toml ] && [ ! -f /etc/greetd/config.toml.orig ] && cp /etc/greetd/config.toml /etc/greetd/config.toml.orig

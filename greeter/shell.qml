@@ -47,10 +47,27 @@ ShellRoot {
             property string avatar: ""
             property bool use24h: true
             property string accent: "#8ad0ef"
+            // Lock screen settings, so the login screen looks the same.
+            property string clockStyle: "large"
+            property string clockPosition: "left"
+            property string loginPosition: "left"
+            property string fontFamily: "Red Hat Display"
+            property var fonts: []
+        }
+    }
+
+    // The lock screen font's files, copied over by your session (they may be
+    // installed only in your home folder, which the greeter cannot read).
+    Instantiator {
+        model: cfg.fonts
+        delegate: FontLoader {
+            required property string modelData
+            source: "file://" + root.dataDir + modelData
         }
     }
 
     function startSession() {
+        if (sleep.sleeping) return; // started again after waking up
         if (!Greetd.available) { message = "greetd is not running"; messageIsError = true; return; }
         if (user === "") { message = "No user configured in " + dataDir + "greeter.json"; messageIsError = true; return; }
         waitingForPassword = false;
@@ -150,6 +167,26 @@ ShellRoot {
 
     signal surfaceClear()
 
+    // Suspend: a fingerprint scan left running while the computer sleeps
+    // jams the reader. Cancel the login just before sleeping (that ends the
+    // scan) and start it again after waking up, which begins a fresh scan.
+    SleepWatch {
+        id: sleep
+        name: "Quickshell login screen"
+        inhibit: !root.busy
+        onAboutToSleep: {
+            resumeRestart.stop();
+            root.fingerprintHint = "";
+            if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession();
+        }
+        onWoke: if (!root.busy) resumeRestart.restart()
+    }
+    Timer {
+        id: resumeRestart
+        interval: 2000
+        onTriggered: { root.fingerprintHint = ""; root.message = ""; root.restartSession(); }
+    }
+
     // Installed Wayland sessions.
     Process {
         running: true
@@ -183,6 +220,10 @@ ShellRoot {
             username: root.user
             use24h: cfg.use24h
             accent: cfg.accent
+            fontFamily: cfg.fontFamily
+            clockStyle: cfg.clockStyle
+            clockPosition: cfg.clockPosition
+            loginPosition: cfg.loginPosition
             busy: root.busy
             message: root.message
             messageIsError: root.messageIsError

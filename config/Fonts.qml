@@ -7,7 +7,7 @@ import Quickshell.Io
 // Editing the file by hand works too; the shell updates right away.
 //   family      text in the bar, popups and settings
 //   iconFamily  icon font (a Nerd Font)
-//   lockFamily  lock screen (the login screen keeps its own copy)
+//   lockFamily  lock screen (copied to the login screen by scripts/greeter-sync.sh)
 //   weight      normal text weight, 100-900 (400 = regular)
 //   scale       text size, 1.0 = default, e.g. 1.1 for 10% larger
 Singleton {

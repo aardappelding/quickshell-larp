@@ -10,7 +10,7 @@ import qs.widgets
 Page {
     id: page
     title: "Lock screen"
-    subtitle: "Clock and login layout. The login screen keeps its own copy."
+    subtitle: "Clock and login layout. The login screen (greetd) follows these too."
 
     // Small live previews: the clock screen and the login area.
     SettingsCard {
@@ -53,6 +53,8 @@ Page {
                             clockStyle: Settings.lockClockStyle
                             clockPosition: Settings.lockClockPosition
                             loginPosition: Settings.lockLoginPosition
+                            MenuButton { icon: "\uf011" }
+                            MenuButton { icon: "󰜉" }
                             MenuButton { icon: "󰒲" }
                         }
                     }
@@ -100,8 +102,14 @@ Page {
             }
         }
         SettingsItem {
-            title: "24-hour clock"
-            ToggleSwitch { checked: Settings.use24h; onToggled: Settings.use24h = !Settings.use24h }
+            title: "Time format"
+            description: "Also used by the bar and the login screen."
+            SegmentedControl {
+                Layout.preferredWidth: 240
+                model: [{ key: "12", label: "12-hour" }, { key: "24", label: "24-hour" }]
+                currentKey: Settings.use24h ? "24" : "12"
+                onSelected: key => Settings.use24h = key === "24"
+            }
         }
     }
 

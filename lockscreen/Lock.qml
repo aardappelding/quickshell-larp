@@ -30,6 +30,8 @@ Scope {
         startFingerprint();
     }
     function unlock() {
+        retry.stop(); wakeRetry.stop();
+        wakeTries = 0;
         fingerprint.abort();
         password.abort();
         fingerprintHint = "";
@@ -83,10 +85,15 @@ Scope {
         id: fingerprint
         configDirectory: Quickshell.shellPath("pam")
         config: "fingerprint"
-        onMessageChanged: if (message !== "") root.fingerprintHint = message
+        onMessageChanged: if (message !== "") { root.fingerprintHint = message; console.info("lock: reader:", message); }
         onCompleted: (result) => {
+            console.info("lock: fingerprint scan ended:", result);
             if (result === PamResult.Success) { root.unlock(); return; }
+            // Stopped on purpose (unlocking, or going to sleep).
+            if (!root.locked || sleep.sleeping) return;
             if (result === PamResult.Error) {
+                // Right after waking up the reader may not be back yet: keep trying for a while.
+                if (root.wakeTries > 0) { root.wakeTries--; wakeRetry.restart(); return; }
                 // Timed out, or no reader / no enrolled finger: stop listening.
                 // An empty Enter starts it again.
                 root.fingerprintUsable = false;
@@ -96,9 +103,57 @@ Scope {
             root.fingerprintHint = "Not recognised, try again";
             retry.restart();
         }
-        onError: { root.fingerprintUsable = false; root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : ""; }
+        onError: (err) => {
+            console.info("lock: fingerprint error:", err);
+            if (!root.locked || sleep.sleeping) return;
+            if (root.wakeTries > 0) { root.wakeTries--; wakeRetry.restart(); return; }
+            root.fingerprintUsable = false;
+            root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : "";
+        }
     }
     Timer { id: retry; interval: 800; onTriggered: root.startFingerprint() }
+
+    // Suspend: a scan left running while the computer sleeps jams the reader
+    // (the fingerprint stops working, and sudo can't use it either until the
+    // scan times out). So stop it just before sleeping, and start a fresh one
+    // after waking up, retrying while the reader comes back.
+    property int wakeTries: 0
+    SleepWatch {
+        id: sleep
+        name: "Quickshell lock screen"
+        inhibit: root.locked
+        onAboutToSleep: {
+            retry.stop(); wakeRetry.stop();
+            if (fingerprint.active) fingerprint.abort();
+            root.fingerprintHint = "";
+        }
+        onWoke: {
+            if (!root.locked) return;
+            retry.stop();
+            if (fingerprint.active) fingerprint.abort();
+            root.fingerprintUsable = true;
+            root.fingerprintHint = "";
+            root.wakeTries = 8;
+            wakeRetry.restart();
+        }
+    }
+    Timer {
+        id: wakeRetry
+        interval: 2000
+        onTriggered: {
+            if (!root.locked) return;
+            root.fingerprintUsable = true;
+            if (!fingerprint.active) {
+                console.info("lock: starting the fingerprint scan after waking up");
+                fingerprint.start();
+            }
+        }
+    }
+    // Once the reader answers, stop counting wake-up retries.
+    Connections {
+        target: fingerprint
+        function onMessageChanged() { if (fingerprint.message !== "") root.wakeTries = 0 }
+    }
 
     WlSessionLock {
         locked: root.locked
@@ -126,6 +181,16 @@ Scope {
                 onSubmitted: (pw) => root.tryPassword(pw)
                 onFingerprintRequested: root.retryFingerprint()
 
+                MenuButton {
+                    icon: "\uf011" // power off
+                    tooltip: "Power off"
+                    onClicked: Quickshell.execDetached(["loginctl", "poweroff"])
+                }
+                MenuButton {
+                    icon: "󰜉" // restart
+                    tooltip: "Reboot"
+                    onClicked: Quickshell.execDetached(["loginctl", "reboot"])
+                }
                 MenuButton {
                     icon: "󰒲" // sleep
                     tooltip: "Suspend"

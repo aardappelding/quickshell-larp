@@ -1,6 +1,6 @@
 import QtQuick
 
-// Square glass button for the login screen's left-hand menu.
+// Square glass button for the login screen's menu (power, session...).
 Rectangle {
     id: root
     property string icon: ""
@@ -20,9 +20,11 @@ Rectangle {
 
     Rectangle {
         visible: area.containsMouse && root.tooltip !== ""
-        // Opens to the left when the buttons sit on the right side of the screen.
-        x: root.parent && root.parent.tipLeft ? -width - 8 : root.width + 8
-        anchors.verticalCenter: parent.verticalCenter
+        // Opens to the left when the buttons sit on the right side of the screen,
+        // and below them when they form a row under the password field.
+        readonly property bool below: root.parent && root.parent.tipBelow === true
+        x: below ? (root.width - width) / 2 : root.parent && root.parent.tipLeft ? -width - 8 : root.width + 8
+        y: below ? root.height + 8 : (root.height - height) / 2
         width: tip.implicitWidth + 16; height: 26; radius: 5
         color: "black"
         Text {

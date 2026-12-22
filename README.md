@@ -75,9 +75,11 @@ Pick one in Settings > Bar.
   ↑ ↓ PgUp PgDn, Enter, Tab / Ctrl+1-3 to switch tab, Shift+Del to close or remove, Esc.
 - **Fingerprints**: add and delete fingers in Settings > Profile.
 - **Lock screen**: unlocks with fingerprint *or* password at the same time. Four clock styles
-  (large, stacked, analog, minimal), clock and login position, with a live preview in Settings.
-- **Login screen**: greetd greeter with your current wallpaper and profile picture,
-  fingerprint login and a session / power menu.
+  (large, stacked, analog, minimal), 12- or 24-hour time, clock and login position, with a live
+  preview in Settings. Power off, reboot and suspend buttons (under the password field when the
+  login is centred). The fingerprint reader starts again by itself after a suspend.
+- **Login screen**: greetd greeter with your current wallpaper, profile picture and lock screen
+  settings (clock, positions, font), fingerprint login and a session / power menu.
 - **Reboot / power off**: confirmation in the middle of a blurred screen, usable with arrow keys and Enter.
 - **Themes**: Ocean, Catppuccin, Gruvbox, Nord, Rose Pine, or colours generated from the wallpaper.
 
@@ -150,7 +152,8 @@ Login screen runs on greetd inside cage:
 This installs greetd and cage if needed, copies the greeter to `/etc/greetd/qs-greeter`, installs
 `/etc/pam.d/greetd` (fingerprint first; typing a password skips the reader) and enables greetd.
 Run it again after changing the greeter. The greeter user can't read your home folder, so your
-session copies the wallpaper, profile picture and clock format to `/var/lib/qs-greeter`.
+session copies the wallpaper, profile picture, lock screen settings and the lock screen font
+to `/var/lib/qs-greeter`.
 The greeter scales itself with `QT_SCALE_FACTOR` in `greeter/config.toml` (1.25 by default).
 
 ## TLP power mode

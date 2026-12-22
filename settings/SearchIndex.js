@@ -65,7 +65,7 @@ var entries = [
     { page: "bar", title: "Media", words: "music playing module" },
     { page: "bar", title: "Battery", words: "power charge module" },
     { page: "bar", title: "Show date", words: "clock calendar" },
-    { page: "bar", title: "24-hour clock", words: "time format 12 am pm" },
+    { page: "bar", title: "Time format", words: "clock 12 24 hour am pm" },
     { page: "bar", title: "Number of workspaces", words: "workspaces count" },
 
     { page: "appearance", title: "Font", words: "typeface text family" },
@@ -94,6 +94,7 @@ var entries = [
     { page: "lock", title: "Preview", words: "lock screen" },
     { page: "lock", title: "Clock style", words: "lock large stacked analog minimal" },
     { page: "lock", title: "Clock position", words: "lock left center top bottom" },
+    { page: "lock", title: "Time format", words: "lock clock 12 24 hour am pm" },
     { page: "lock", title: "Login position", words: "lock password field" },
     { page: "lock", title: "Try it", words: "lock now" },
 

@@ -58,9 +58,14 @@ Page {
             ToggleSwitch { checked: Settings.showDate; onToggled: Settings.showDate = !Settings.showDate }
         }
         SettingsItem {
-            title: "24-hour clock"
+            title: "Time format"
             description: "Also used on the lock and login screen."
-            ToggleSwitch { checked: Settings.use24h; onToggled: Settings.use24h = !Settings.use24h }
+            SegmentedControl {
+                Layout.preferredWidth: 240
+                model: [{ key: "12", label: "12-hour" }, { key: "24", label: "24-hour" }]
+                currentKey: Settings.use24h ? "24" : "12"
+                onSelected: key => Settings.use24h = key === "24"
+            }
         }
     }
 

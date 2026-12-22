@@ -115,6 +115,11 @@ Item {
         Timer { interval: 1000; running: true; repeat: true; onTriggered: clock.now = new Date() }
         readonly property string dateText: Qt.locale("en_US").toString(clock.now, "dddd, MMMM dd, yyyy")
         readonly property int align: root.clockPosition === "left" ? Text.AlignLeft : Text.AlignHCenter
+        // 24-hour: 14:05. 12-hour: 2:05 with AM / PM next to it.
+        // (Qt's "h" still counts to 23 without AP in the same format, so work it out.)
+        readonly property string hours: root.use24h ? Qt.formatTime(clock.now, "hh") : String(clock.now.getHours() % 12 || 12)
+        readonly property string time: clock.hours + ":" + Qt.formatTime(clock.now, "mm")
+        readonly property string ampm: root.use24h ? "" : (clock.now.getHours() < 12 ? "AM" : "PM")
 
         Loader {
             id: face
@@ -128,11 +133,22 @@ Item {
             id: largeClock
             Column {
                 spacing: -15
-                Text {
+                Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatTime(clock.now, root.use24h ? "hh:mm" : "h:mm")
-                    color: "white"
-                    font.family: root.fontFamily; font.pixelSize: 120; font.weight: Font.Black
+                    spacing: 12
+                    Text {
+                        id: bigTime
+                        text: clock.time
+                        color: "white"
+                        font.family: root.fontFamily; font.pixelSize: 120; font.weight: Font.Black
+                    }
+                    Text {
+                        visible: clock.ampm !== ""
+                        anchors.baseline: bigTime.baseline
+                        text: clock.ampm
+                        color: root.accent
+                        font.family: root.fontFamily; font.pixelSize: 40; font.weight: Font.Black
+                    }
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -150,7 +166,7 @@ Item {
                 Text {
                     width: Math.max(implicitWidth, 300)
                     horizontalAlignment: clock.align
-                    text: Qt.formatTime(clock.now, root.use24h ? "hh" : "h")
+                    text: clock.hours
                     color: "white"
                     font.family: root.fontFamily; font.pixelSize: 170; font.weight: Font.Black
                 }
@@ -165,7 +181,7 @@ Item {
                     width: Math.max(implicitWidth, 300)
                     horizontalAlignment: clock.align
                     topPadding: 30
-                    text: Qt.locale("en_US").toString(clock.now, "dddd d MMMM")
+                    text: (clock.ampm ? clock.ampm + " · " : "") + Qt.locale("en_US").toString(clock.now, "dddd d MMMM")
                     color: "white"
                     font.family: root.fontFamily; font.pixelSize: 22; font.weight: Font.DemiBold
                 }
@@ -176,11 +192,22 @@ Item {
             id: minimalClock
             Row {
                 spacing: 18
-                Text {
+                Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatTime(clock.now, root.use24h ? "hh:mm" : "h:mm")
-                    color: "white"
-                    font.family: root.fontFamily; font.pixelSize: 64; font.weight: Font.Light
+                    spacing: 8
+                    Text {
+                        id: minTime
+                        text: clock.time
+                        color: "white"
+                        font.family: root.fontFamily; font.pixelSize: 64; font.weight: Font.Light
+                    }
+                    Text {
+                        visible: clock.ampm !== ""
+                        anchors.baseline: minTime.baseline
+                        text: clock.ampm
+                        color: "white"; opacity: 0.8
+                        font.family: root.fontFamily; font.pixelSize: 22; font.weight: Font.DemiBold
+                    }
                 }
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 2; height: 54; color: root.accent }
                 Column {
@@ -253,7 +280,7 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: clock.dateText
+                    text: clock.time + (clock.ampm ? " " + clock.ampm : "") + "  ·  " + clock.dateText
                     color: "white"
                     font.family: root.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold
                 }
@@ -262,15 +289,19 @@ Item {
     }
 
     // ---- Login screen ----
-    // loginPosition: "left", "center" or "right". The extra buttons sit at the
-    // screen edge on the same side (left when centred).
-    Column {
+    // loginPosition: "left", "center" or "right". The extra buttons (power,
+    // session...) sit in a column next to the login area, or in a row under
+    // the password field when it is centred.
+    Grid {
         id: menu
-        anchors.verticalCenter: parent.verticalCenter
-        // Right next to the login area: on its left, or on its right when it sits on the right.
-        x: root.loginPosition === "right" ? login.baseX + login.width + 60 : login.baseX - 60 - width
+        readonly property bool below: root.loginPosition === "center"
+        columns: below ? Math.max(1, children.length) : 1
+        x: below ? (root.width - width) / 2
+         : root.loginPosition === "right" ? login.baseX + login.width + 60 : login.baseX - 60 - width
+        y: below ? login.y + login.height + 28 : (root.height - height) / 2
         // Read by MenuButton: tooltip side and font.
         readonly property bool tipLeft: root.loginPosition === "right"
+        readonly property bool tipBelow: below
         readonly property string fontFamily: root.fontFamily
         spacing: 10
         opacity: login.opacity
