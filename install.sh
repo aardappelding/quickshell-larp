@@ -289,6 +289,16 @@ elif ask "Let quick settings switch TLP modes (AC / Battery / Auto) without a pa
     rm -f "$tmp"
 fi
 
+# ---------- fingerprint reader after a suspend ----------
+step "Fingerprint reader after a suspend"
+HOOK=/etc/elogind/system-sleep/50-fprintd
+if ! command -v fprintd-verify >/dev/null; then ok "fprintd is not installed, nothing to do"
+elif cmp -s "$SRC/system/fprintd-sleep.sh" "$HOOK"; then ok "sleep hook is installed"
+elif ask "Restart fprintd around a suspend, so the fingerprint reader keeps working?" y; then
+    run sudo install -D -m 755 -o root -g root "$SRC/system/fprintd-sleep.sh" "$HOOK"
+    ok "installed to $HOOK"
+fi
+
 # ---------- 8. optional: login screen ----------
 step "Login screen with greetd (optional)"
 if [ -f /etc/greetd/qs-greeter/shell.qml ]; then

@@ -30,6 +30,9 @@ fi
 [ -f /etc/pam.d/greetd ] && [ ! -f /etc/pam.d/greetd.orig ] && cp /etc/pam.d/greetd /etc/pam.d/greetd.orig
 install -m 644 "$here/pam-greetd" /etc/pam.d/greetd
 
+# Restart fprintd around a suspend, so the fingerprint reader keeps working.
+install -D -m 755 "$repo/system/fprintd-sleep.sh" /etc/elogind/system-sleep/50-fprintd
+
 # Shared folder the greeter can read; your session copies the wallpaper,
 # profile picture and settings into it.
 install -d -m 755 -o "$owner" -g "$owner" /var/lib/qs-greeter

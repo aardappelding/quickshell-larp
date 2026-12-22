@@ -30,7 +30,7 @@ Scope {
         startFingerprint();
     }
     function unlock() {
-        retry.stop(); wakeRetry.stop();
+        retry.stop(); wakeRetry.stop(); waitFresh.running = false;
         wakeTries = 0;
         fingerprint.abort();
         password.abort();
@@ -93,7 +93,7 @@ Scope {
             if (!root.locked || sleep.sleeping) return;
             if (result === PamResult.Error) {
                 // Right after waking up the reader may not be back yet: keep trying for a while.
-                if (root.wakeTries > 0) { root.wakeTries--; wakeRetry.restart(); return; }
+                if (root.wakeTries > 0) { root.retryAfterWake(); return; }
                 // Timed out, or no reader / no enrolled finger: stop listening.
                 // An empty Enter starts it again.
                 root.fingerprintUsable = false;
@@ -103,13 +103,8 @@ Scope {
             root.fingerprintHint = "Not recognised, try again";
             retry.restart();
         }
-        onError: (err) => {
-            console.info("lock: fingerprint error:", err);
-            if (!root.locked || sleep.sleeping) return;
-            if (root.wakeTries > 0) { root.wakeTries--; wakeRetry.restart(); return; }
-            root.fingerprintUsable = false;
-            root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : "";
-        }
+        // onCompleted(Error) always follows and handles it.
+        onError: (err) => console.info("lock: fingerprint error:", err)
     }
     Timer { id: retry; interval: 800; onTriggered: root.startFingerprint() }
 
@@ -117,13 +112,36 @@ Scope {
     // (the fingerprint stops working, and sudo can't use it either until the
     // scan times out). So stop it just before sleeping, and start a fresh one
     // after waking up, retrying while the reader comes back.
+    //
+    // fprintd itself can also come out of a suspend broken: every scan fails until
+    // it has been idle for 30 s and quits. system/fprintd-sleep.sh (a root sleep
+    // hook) prevents that. Without the hook, two quick tries are followed by leaving
+    // fprintd alone until it is gone, as each try would keep the broken one alive.
     property int wakeTries: 0
+    function retryAfterWake() {
+        wakeTries--;
+        if (wakeTries === 4) {
+            console.info("lock: fprintd doesn't work after waking up, waiting for it to quit");
+            fingerprintHint = "The fingerprint reader is starting up...";
+            waitFresh.running = true;
+        } else wakeRetry.restart();
+    }
+    Process {
+        id: waitFresh
+        command: ["sh", "-c", "i=0; while pgrep -x fprintd >/dev/null && [ $i -lt 60 ]; do sleep 1; i=$((i+1)); done; echo $i"]
+        stdout: StdioCollector { id: waitedFor }
+        onExited: {
+            if (!root.locked || sleep.sleeping || root.wakeTries === 0) return;
+            console.info("lock: waited", waitedFor.text.trim(), "s for fprintd to quit");
+            wakeRetry.restart();
+        }
+    }
     SleepWatch {
         id: sleep
         name: "Quickshell lock screen"
         inhibit: root.locked
         onAboutToSleep: {
-            retry.stop(); wakeRetry.stop();
+            retry.stop(); wakeRetry.stop(); waitFresh.running = false;
             if (fingerprint.active) fingerprint.abort();
             root.fingerprintHint = "";
         }
@@ -133,7 +151,7 @@ Scope {
             if (fingerprint.active) fingerprint.abort();
             root.fingerprintUsable = true;
             root.fingerprintHint = "";
-            root.wakeTries = 8;
+            root.wakeTries = 6;
             wakeRetry.restart();
         }
     }
@@ -143,6 +161,7 @@ Scope {
         onTriggered: {
             if (!root.locked) return;
             root.fingerprintUsable = true;
+            root.fingerprintHint = "";
             if (!fingerprint.active) {
                 console.info("lock: starting the fingerprint scan after waking up");
                 fingerprint.start();

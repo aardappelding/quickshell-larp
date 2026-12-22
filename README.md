@@ -153,6 +153,11 @@ keyboard, bar, appearance, wallpaper, notifications, lock, shortcuts, profile, a
 side by side with the PAM files in `pam/`, so either one unlocks. Add or delete fingers
 in Settings > Profile.
 
+fprintd can stop working after a suspend until it has been idle for 30 seconds; scans on the lock
+screen and for sudo fail until then. This sleep hook (installed by `install.sh`) restarts it:
+
+    sudo install -D -m 755 ~/.config/quickshell/system/fprintd-sleep.sh /etc/elogind/system-sleep/50-fprintd
+
 ## Login screen (greetd)
 Login screen runs on greetd inside cage:
 
