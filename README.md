@@ -9,30 +9,30 @@ popups grow out of the bar item that opens them.
 
 | | |
 |---|---|
-| ![Desktop with a notification (wallpaper colours)](screenshots/desktop.jpg) | ![App launcher growing out of the clock (Catppuccin)](screenshots/launcher.jpg) |
-| **Desktop & notifications** (colours from the wallpaper) | **App launcher** growing out of the clock (Catppuccin) |
-| ![Calendar with Google Calendar sync (Gruvbox)](screenshots/calendar.jpg) | ![Quick settings (Nord)](screenshots/quicksettings.jpg) |
-| **Calendar** with Google Calendar sync (Gruvbox, pills bar) | **Quick settings** (Nord) |
-| ![Notification center (Rose Pine)](screenshots/notifications.jpg) | ![Media player (Ocean)](screenshots/media.jpg) |
-| **Notification center** (Rose Pine, solid bar) | **Media player** (Ocean) |
-| ![Settings, screen arrangement (Catppuccin)](screenshots/settings-screen.jpg) | ![Settings, keyboard (Nord)](screenshots/settings-keyboard.jpg) |
-| **Settings: Screen** – drag monitors into place (Catppuccin) | **Settings: Keyboard** (Nord) |
-| ![Settings search (Gruvbox)](screenshots/settings-search.jpg) | ![Settings, wallpaper and theme (Rose Pine)](screenshots/settings-theme.jpg) |
-| **Settings search** (Gruvbox) | **Settings: Wallpaper & Theme** (Rose Pine) |
-| ![Settings, about (Gruvbox)](screenshots/settings-about.jpg) | ![Settings, profile and fingerprints (Catppuccin)](screenshots/settings-profile.jpg) |
-| **Settings: About** (Gruvbox) | **Settings: Profile & fingerprints** (Catppuccin) |
-| ![Reboot confirmation over a blurred screen](screenshots/power.jpg) | ![Password prompt over a blurred screen (Nord)](screenshots/polkit.jpg) |
-| **Reboot / power off confirmation** | **Password prompt** (polkit, Nord) |
+| ![Desktop with a notification (wallpaper colours, segments bar)](screenshots/desktop.jpg) | ![App launcher growing out of the clock (Catppuccin, pills bar)](screenshots/launcher.jpg) |
+| **Desktop & notifications** (colours from the wallpaper, segments bar) | **App launcher** growing out of the clock (Catppuccin, pills bar) |
+| ![Calendar with Google Calendar sync (Gruvbox, solid bar)](screenshots/calendar.jpg) | ![Quick settings (Nord, segments bar)](screenshots/quicksettings.jpg) |
+| **Calendar** with Google Calendar sync (Gruvbox, solid bar) | **Quick settings** (Nord, segments bar) |
+| ![Notification center (Rose Pine, pills bar)](screenshots/notifications.jpg) | ![Media player (Ocean, solid bar)](screenshots/media.jpg) |
+| **Notification center** (Rose Pine, pills bar) | **Media player** (Ocean, solid bar) |
+| ![Settings, screen arrangement (wallpaper colours)](screenshots/settings-screen.jpg) | ![Settings, keyboard (Nord)](screenshots/settings-keyboard.jpg) |
+| **Settings: Screen** – drag monitors into place (colours from the wallpaper) | **Settings: Keyboard** (Nord) |
+| ![Settings search (Gruvbox)](screenshots/settings-search.jpg) | ![Settings, wallpaper and theme (wallpaper colours)](screenshots/settings-theme.jpg) |
+| **Settings search** (Gruvbox) | **Settings: Wallpaper & Theme** (colours from the wallpaper) |
+| ![Settings, about (Rose Pine)](screenshots/settings-about.jpg) | ![Settings, profile and fingerprints (Catppuccin)](screenshots/settings-profile.jpg) |
+| **Settings: About** (Rose Pine) | **Settings: Profile & fingerprints** (Catppuccin) |
+| ![Reboot confirmation over a blurred screen (Ocean)](screenshots/power.jpg) | ![Password prompt over a blurred screen (wallpaper colours)](screenshots/polkit.jpg) |
+| **Reboot / power off confirmation** (Ocean) | **Password prompt** (polkit, colours from the wallpaper) |
 | ![Lock screen clock](screenshots/lock.jpg) | ![Login screen](screenshots/login.jpg) |
 | **Lock screen** | **Login screen** (greetd) |
 
 ### Bar styles
 Pick one in Settings > Bar.
 
-**Pills** (Ocean): floating pills with a gap to the screen edges
+**Pills** (colours from the wallpaper): floating pills with a gap to the screen edges
 ![Pills bar](screenshots/bar-pills.png)
 
-**Segments** (Rose Pine): left, centre and right blocks against the screen edges
+**Segments** (colours from the wallpaper): left, centre and right blocks against the screen edges
 ![Segments bar](screenshots/bar-segments.png)
 
 **Solid** (Catppuccin): one bar across the full width
