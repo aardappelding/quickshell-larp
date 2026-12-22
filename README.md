@@ -69,7 +69,7 @@ Pick one in Settings > Bar.
 - **Notifications**: built-in daemon with a notification center (grouped by app, clear one or all,
   action buttons), do-not-disturb, a choice of screen position, and an on/off switch per app.
 - **Password prompt**: built-in polkit agent, so programs that need your password can ask for it.
-- **App launcher** (Super+D, replaces rofi): Papirus icons, search as you type, pinned apps
+- **App launcher**: Papirus icons, search as you type, pinned apps
   first (right-click or Ctrl+P), most used next. Tabs for open windows (focus or close them)
   and clipboard history (text and image previews, needs cliphist). Fully usable from the keyboard:
   ↑ ↓ PgUp PgDn, Enter, Tab / Ctrl+1-3 to switch tab, Shift+Del to close or remove, Esc.
