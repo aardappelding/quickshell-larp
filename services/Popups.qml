@@ -116,6 +116,7 @@ Singleton {
         current = name;
     }
     function openSettings(page) {
+        if (page === "vpn") { page = "network"; settingsFocus = "VPN connections"; } // a tab of Network
         if (page) settingsPage = page;
         open("settings");
     }

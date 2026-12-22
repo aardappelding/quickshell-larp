@@ -13,7 +13,9 @@ PanelWindow {
     id: root
     required property var bar
 
-    readonly property bool shown: Popups.current === "settings" && bar.screen !== null && Popups.screenName === bar.screen.name
+    readonly property bool opened: Popups.current === "settings" && bar.screen !== null && Popups.screenName === bar.screen.name
+    // This window is above all others, so step aside while a file is being picked.
+    readonly property bool shown: opened && !FilePicker.picking
 
     screen: bar.screen
     anchors { top: true; bottom: true; left: true; right: true }
@@ -263,7 +265,7 @@ PanelWindow {
             Loader {
                 id: pageLoader
                 anchors.fill: parent
-                active: root.shown || win.opacity > 0
+                active: root.opened || win.opacity > 0
                 sourceComponent: {
                     switch (Popups.settingsPage) {
                     case "bluetooth": return bluetoothPage;

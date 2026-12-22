@@ -28,6 +28,8 @@ PACKAGES=(
     awww matugen ImageMagick
     # app launcher: icons and clipboard history
     papirus-icon-theme cliphist wl-clipboard
+    # VPN profiles
+    wireguard-tools
     # system info, network, bluetooth, audio, brightness
     iproute2 NetworkManager network-manager-applet bluez pulseaudio-utils brightnessctl
     # notifications, dialogs, links, screenshots in README

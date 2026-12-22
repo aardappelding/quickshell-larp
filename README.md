@@ -53,6 +53,10 @@ Pick one in Settings > Bar.
   Appearance, Wallpaper & Theme, Notifications, Lock screen, Shortcuts, Profile (picture and
   fingerprints) and About. Search box at the top: it jumps to the setting and highlights it
   (`qs ipc call settings search <text>`).
+- **VPN** (Settings > Network > VPN): import a WireGuard `.conf` file or make a WireGuard, IKEv2
+  or L2TP/IPsec profile, connect and delete; WireGuard keys are generated for you. Profiles are
+  kept by NetworkManager; no root needed. IKEv2 needs `NetworkManager-strongswan`, L2TP/IPsec
+  needs `NetworkManager-l2tp` (restart NetworkManager after installing them). `qs ipc call settings open vpn` opens the tab.
 - **Screen**: drag monitors into place, resolution, refresh rate, scale, rotation, adaptive sync
   and brightness. Risky changes undo themselves after 15 s unless you keep them. Workspaces
   follow the monitors from left to right (leftmost monitor has workspace 1), also when you plug
@@ -106,7 +110,7 @@ would do. The sections below describe the same steps for doing them by hand.
 ## Void packages
     sudo xbps-install -S awww matugen iproute2 mpv-mpris dbus NetworkManager bluez \
         brightnessctl pulseaudio-utils network-manager-applet python3 libnotify \
-        ImageMagick zenity fprintd tlp greetd cage papirus-icon-theme cliphist wl-clipboard
+        ImageMagick zenity fprintd tlp greetd cage papirus-icon-theme cliphist wl-clipboard wireguard-tools
 Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen).
 
 ## ~/.config/sway/config

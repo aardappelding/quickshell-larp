@@ -9,7 +9,7 @@ import qs.widgets
 Page {
     id: profilePage
     title: "Profile"
-    subtitle: "Your picture, fingerprints and the lock and login screen."
+    subtitle: "Your picture and fingerprints."
 
     // Fingers that can still be added, and the one picked in the dropdown.
     readonly property var freeFingers: Fingerprint.allFingers.filter(f => Fingerprint.fingers.indexOf(f) < 0)
@@ -234,27 +234,5 @@ Page {
             color: Fingerprint.statusIsError ? Theme.danger : Theme.primary
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
         }
-    }
-
-    SettingsCard {
-        title: "Lock & login screen"
-
-        SettingsItem {
-            title: "Login screen (greetd)"
-            description: Profile.greeterInstalled
-                ? "Installed. Your picture, wallpaper and clock format are copied to it automatically."
-                : "Not installed yet. Run: sudo sh ~/.config/quickshell/greeter/install.sh"
-            Text {
-                text: Profile.greeterInstalled ? "" : ""
-                color: Profile.greeterInstalled ? Theme.primary : Theme.onSurfaceVariantColor
-                font.family: Fonts.iconFamily; font.pointSize: 13 * Fonts.scale
-            }
-        }
-        SettingsItem {
-            title: "Lock screen"
-            description: "Unlock with your fingerprint or password. Shortcut: Super+L."
-            Pill { icon: ""; text: "Lock now"; onClicked: { Popups.close(); lockDelay.start(); } }
-        }
-        Timer { id: lockDelay; interval: 300; onTriggered: Quickshell.execDetached(["qs", "ipc", "call", "lock", "lock"]) }
     }
 }

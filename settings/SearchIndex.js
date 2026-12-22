@@ -14,7 +14,10 @@ var entries = [
     { page: "network", title: "Enabled", words: "wifi on off radio airplane" },
     { page: "network", title: "Available networks", words: "wifi scan join connect password ssid" },
     { page: "network", title: "Connection details", words: "ip address gateway dns" },
-    { page: "network", title: "Advanced", words: "vpn static ip nm-connection-editor networkmanager" },
+    { page: "network", title: "VPN connections", words: "vpn wireguard tunnel connect ipsec public key" },
+    { page: "network", title: "Import a profile", words: "vpn wireguard conf file add" },
+    { page: "network", title: "Make a new profile", words: "vpn wireguard ipsec ikev2 l2tp strongswan create new add" },
+    { page: "network", title: "Advanced", words: "static ip nm-connection-editor networkmanager" },
 
     { page: "bluetooth", title: "Adapter", words: "bluetooth" },
     { page: "bluetooth", title: "Enabled", words: "bluetooth on off" },
@@ -101,8 +104,6 @@ var entries = [
     { page: "profile", title: "Profile picture", words: "avatar face photo user" },
     { page: "profile", title: "Quick pick", words: "avatar wallpaper picture" },
     { page: "profile", title: "Fingerprints", words: "fprintd reader finger unlock biometric" },
-    { page: "profile", title: "Login screen (greetd)", words: "greeter login greetd" },
-    { page: "profile", title: "Lock screen", words: "lock unlock password" },
 
     { page: "shortcuts", title: "Restore all shortcuts", words: "reset keys keybindings" },
 

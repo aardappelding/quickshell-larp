@@ -13,10 +13,11 @@ Singleton {
     readonly property string facePath: Quickshell.env("HOME") + "/.face"
     readonly property string avatarUrl: "file://" + facePath + "?v=" + Settings.avatarVersion
     property string error: ""
-    property bool greeterInstalled: false
 
     // Opens a file chooser and uses the picked image as profile picture.
-    function choose() { if (!chooser.running) chooser.running = true }
+    function choose() {
+        FilePicker.pick("Choose a profile picture", ["Images | *.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG"], p => setAvatar(p));
+    }
     function setAvatar(path) {
         error = "";
         cropper.command = ["sh", Quickshell.shellPath("scripts/avatar.sh"), path];
@@ -24,18 +25,6 @@ Singleton {
     }
 
     function syncGreeter() { syncDebounce.restart() }
-
-    Process {
-        id: chooser
-        command: ["zenity", "--file-selection", "--title=Choose a profile picture",
-                  "--file-filter=Images | *.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = this.text.trim();
-                if (p !== "") root.setAvatar(p);
-            }
-        }
-    }
 
     Process {
         id: cropper
@@ -56,15 +45,9 @@ Singleton {
                             Settings.lockClockStyle, Settings.lockClockPosition, Settings.lockLoginPosition,
                             Fonts.lockFamily];
             if (!sync.running) sync.running = true;
-            checkGreeter.running = true;
         }
     }
     Process { id: sync }
-    Process {
-        id: checkGreeter
-        command: ["test", "-w", "/var/lib/qs-greeter"]
-        onExited: (code) => root.greeterInstalled = code === 0
-    }
 
     Connections {
         target: Settings
