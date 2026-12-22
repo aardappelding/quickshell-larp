@@ -56,7 +56,7 @@ Pick one in Settings > Bar.
 - **Screen**: drag monitors into place, resolution, refresh rate, scale, rotation, adaptive sync
   and brightness. Risky changes undo themselves after 15 s unless you keep them. Workspaces
   follow the monitors from left to right (leftmost monitor has workspace 1), also when you plug
-  one in. Saved to `~/.config/sway/outputs` and `workspaces` (the nwg-displays files).
+  one in. Saved to `~/.config/sway/outputs` and `workspaces`.
 - **Mouse, touchpad and keyboard**: pointer speed and acceleration, tap to click, natural
   scrolling, disable while typing, scroll speed, left-handed, cursor theme and size; keyboard
   layouts and variants, layout switch key, Caps Lock and Compose key, Num Lock, key repeat.
@@ -129,6 +129,11 @@ Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen
     # Shortcuts and mouse / keyboard settings changed in Settings (keep these as the last lines)
     include ~/.config/sway/quickshell-shortcuts.conf
     include ~/.config/sway/quickshell-input.conf
+    # Monitors and their workspaces from Settings > Screen
+    include ~/.config/sway/outputs
+    include ~/.config/sway/workspaces
+Sway needs every included file to exist: `install.sh` creates them, or `touch` them yourself.
+
 Change keys that clash with your existing binds ($mod+s is "layout stacking" by default).
 Blur behind the bar, popups and settings is turned on by the shell itself, only while
 Settings > Appearance > Background opacity is below 100%.

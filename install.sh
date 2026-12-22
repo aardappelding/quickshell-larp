@@ -186,6 +186,9 @@ layer_effects \"quickshell-polkit\" blur enable
 include ~/.config/sway/quickshell-shortcuts.conf
 # Mouse, touchpad, keyboard and cursor changed in Settings (written by the shell)
 include ~/.config/sway/quickshell-input.conf
+# Monitors and their workspaces from Settings > Screen (written by the shell)
+include ~/.config/sway/outputs
+include ~/.config/sway/workspaces
 # <<< quickshell-larp <<<"
 if [ ! -f "$SWAY_CONFIG" ]; then
     warn "no sway config found. Copy /etc/sway/config to $SWAY_CONFIG first, then run this again."
@@ -211,7 +214,32 @@ else
         fi
     fi
 fi
-# The block includes these files; sway refuses a missing include, so start them empty.
+# Settings > Screen saves to these two files. Configs from an older install, or set up
+# by hand, may not include them yet; without that the layout is lost at the next login.
+if [ -f "$SWAY_CONFIG" ] && grep -qE "^[[:space:]]*exec(_always)?[[:space:]]+(qs|quickshell)\b" "$SWAY_CONFIG"; then
+    missing=""
+    for f in outputs workspaces; do
+        grep -qE "^[[:space:]]*include[[:space:]]+[\"']?([^[:space:]]*/)?$f[\"']?[[:space:]]*\$" "$SWAY_CONFIG" \
+            || missing="${missing}include ~/.config/sway/$f"$'\n'
+    done
+    if [ -z "$missing" ]; then
+        ok "monitor and workspace files are included"
+    elif ask "Include the monitor files from Settings > Screen in your sway config? (a backup is made)" y; then
+        [ -f "$SWAY_CONFIG.bak-$STAMP" ] || run cp "$SWAY_CONFIG" "$SWAY_CONFIG.bak-$STAMP"
+        if [ "$DRY" = 1 ]; then echo "  [dry-run] add to $SWAY_CONFIG:"; sed '/^$/d; s/^/      /' <<< "$missing"
+        else printf '\n# Monitors and their workspaces from Settings > Screen (quickshell-larp)\n%s' "$missing" >> "$SWAY_CONFIG"; fi
+        ok "added; backup in $SWAY_CONFIG.bak-$STAMP"
+    fi
+fi
+# The config includes these files; sway refuses a missing include, so start them empty.
+for f in outputs workspaces; do
+    MON_FILE="$(dirname "$SWAY_CONFIG")/$f"
+    if [ -f "$SWAY_CONFIG" ] && [ ! -f "$MON_FILE" ]; then
+        if [ "$DRY" = 1 ]; then echo "  [dry-run] create $MON_FILE"
+        else printf '%s\n' "# Written by Quickshell (Settings > Screen)." > "$MON_FILE"; fi
+        ok "created $MON_FILE"
+    fi
+done
 IN_FILE="$(dirname "$SWAY_CONFIG")/quickshell-input.conf"
 if [ -f "$SWAY_CONFIG" ] && [ ! -f "$IN_FILE" ]; then
     if [ "$DRY" = 1 ]; then echo "  [dry-run] create $IN_FILE"

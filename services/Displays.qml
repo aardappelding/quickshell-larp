@@ -194,7 +194,7 @@ Singleton {
             if (!o.enabled) b.disable = "";
             blocks[o.id] = b;
         }
-        let out = "# Written by Quickshell (Settings > Screen). Also fine to edit with nwg-displays.\n\n";
+        let out = "# Written by Quickshell (Settings > Screen).\n\n";
         for (const id of ids) {
             const b = blocks[id];
             if (!b) continue;
