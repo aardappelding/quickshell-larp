@@ -165,6 +165,7 @@ PanelWindow {
                 MediaPill { flat: bar.flat; barItem: true }
                 VolumePill { flat: bar.flat; barItem: true }
                 EthernetPill { flat: bar.flat; barItem: true }
+                VpnPill { flat: bar.flat; barItem: true }
                 WifiPill { flat: bar.flat; barItem: true }
                 BatteryPill { flat: bar.flat; barItem: true }
                 QuickSettingsButton { flat: bar.flat; barItem: true }

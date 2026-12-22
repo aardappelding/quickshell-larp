@@ -134,6 +134,7 @@ Singleton {
             }
             root.busyUuid = "";
             root.refresh();
+            Network.refresh(); // the pill in the bar
         }
     }
     Process {

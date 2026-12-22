@@ -7,6 +7,7 @@ import qs.services
 Singleton {
     id: root
     property var info: ({})
+    property var vpns: []            // connected VPNs: [{ ip, type, name }]
 
     readonly property bool wifiConnected: !!info.wifi_dev
     readonly property bool ethConnected: !!info.eth_dev
@@ -43,6 +44,10 @@ Singleton {
             + "\nInterface: " + info.eth_dev;
     }
 
+    readonly property string vpnText: vpns.map(v => "VPN: " + v.name
+        + (v.type === "wireguard" ? "\nType: WireGuard" : "")
+        + "\nIP: " + (v.ip || "none")).join("\n\n")
+
     function refresh() { if (!proc.running) proc.running = true }
 
     Process {
@@ -50,12 +55,16 @@ Singleton {
         command: ["sh", Quickshell.shellPath("scripts/netinfo.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
-                const result = {};
+                const result = {}, vpns = [];
                 for (const line of this.text.split("\n")) {
                     const i = line.indexOf("=");
-                    if (i > 0) result[line.slice(0, i)] = line.slice(i + 1);
+                    if (line.startsWith("vpn=")) {
+                        const f = line.slice(4).split("|");
+                        vpns.push({ ip: f[0], type: f[1], name: f.slice(2).join("|") });
+                    } else if (i > 0) result[line.slice(0, i)] = line.slice(i + 1);
                 }
                 root.info = result;
+                root.vpns = vpns;
             }
         }
     }

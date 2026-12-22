@@ -44,7 +44,8 @@ Pick one in Settings > Bar.
 - **Dynamic island**: popups and the launcher grow out of the bar item that opens them and fold
   back into it (switch it off in Settings > Appearance).
 - **Bar**: three styles (pills, segments, solid). Void button (opens Settings), workspaces, CPU,
-  temperature, memory, date and time with the notification bell, media, volume, network, battery.
+  temperature, memory, date and time with the notification bell, media, volume, network,
+  a VPN icon while a VPN is connected, battery.
 - **Calendar**: month view with week numbers, two-way Google Calendar sync (create, edit, delete,
   repeating events, alerts, colours) and desktop reminders for upcoming events.
 - **Quick settings**: Wi-Fi and Bluetooth toggles with dropdown lists to switch network or device,

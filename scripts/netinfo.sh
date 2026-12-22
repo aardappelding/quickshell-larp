@@ -1,5 +1,6 @@
 #!/bin/sh
-# Prints key=value lines describing the active Wi-Fi and wired connections.
+# Prints key=value lines describing the active Wi-Fi, wired and VPN connections.
+# vpn=<ip>|<type>|<name> comes once for every connected VPN.
 export LC_ALL=C
 
 ipv4() { ip -4 -o addr show dev "$1" scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | paste -sd ' ' -; }
@@ -34,4 +35,14 @@ for path in /sys/class/net/*; do
         echo "eth_ip=$(ipv4 "$dev")"
         echo "eth_gw=$(gateway "$dev")"
     fi
+done
+
+nmcli -t -f UUID,TYPE,STATE,NAME connection show --active 2>/dev/null | while IFS= read -r line; do
+    case $line in *:wireguard:activated:*|*:vpn:activated:*) ;; *) continue ;; esac
+    uuid=${line%%:*}
+    line=${line#*:}
+    type=${line%%:*}
+    name=$(printf '%s\n' "${line#*:*:}" | sed 's/\\\(.\)/\1/g')
+    ip=$(nmcli -g IP4.ADDRESS,IP6.ADDRESS connection show "$uuid" 2>/dev/null | grep -m1 . | sed 's/ .*//; s/\\//g; s|/.*||')
+    printf 'vpn=%s|%s|%s\n' "$ip" "$type" "$name"
 done
