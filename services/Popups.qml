@@ -130,6 +130,6 @@ Singleton {
         openSettings(page);
     }
     function askPower(action) { powerAction = action; open("power"); }
-    // Launcher tab to show when it opens ("apps", "windows" or "clipboard").
+    // Launcher tab to show when it opens ("apps", "windows", "clipboard" or "emoji").
     property string launcherTab: "apps"
 }

@@ -41,7 +41,7 @@ PACKAGES=(
     # calendar sync
     python3
     # fonts
-    nerd-fonts-symbols-ttf font-firacode
+    nerd-fonts-symbols-ttf font-firacode noto-fonts-emoji
 )
 
 YES=0; DRY=0; PKGS=1

@@ -7,12 +7,13 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// App launcher with three tabs: apps, open windows and clipboard history.
+// App launcher with four tabs: apps, open windows, clipboard history and emoji.
 // Open with Super+D (qs ipc call launcher toggle) or `launcher open windows`.
 //
 // Keys: type to search · ↑ ↓ PgUp PgDn to move · Enter to open
-//       Tab / Shift+Tab or Ctrl+1/2/3 to switch tab · Ctrl+P pin an app
-//       Shift+Delete close a window / remove a clipboard item · Esc close
+//       Tab / Shift+Tab or Ctrl+1..4 to switch tab · Ctrl+P pin an app
+//       Shift+Delete close a window / remove a clipboard item or recent emoji · Esc close
+//       Emoji: arrows move through the grid, Ctrl+← → switch group
 PanelWindow {
     id: root
     required property var bar
@@ -21,10 +22,14 @@ PanelWindow {
     readonly property var tabs: [
         { key: "apps", label: "Apps", icon: "\uf00a" },
         { key: "windows", label: "Windows", icon: "\uf2d2" },
-        { key: "clipboard", label: "Clipboard", icon: "\uf0ea" }
+        { key: "clipboard", label: "Clipboard", icon: "\uf0ea" },
+        { key: "emoji", label: "Emoji", icon: "\uf118" }
     ]
     property int tab: 0
     property string query: ""
+    property int emojiGroup: 1       // index in Emoji.groups
+    readonly property bool isEmoji: tab === 3
+    readonly property var view: isEmoji ? grid : list   // the view that shows the results
 
     readonly property var results: {
         const q = query.trim().toLowerCase();
@@ -34,6 +39,7 @@ PanelWindow {
             return q === "" ? wins : wins.filter(w =>
                 ((w.title || "") + " " + (w.appId || "") + " " + Apps.nameForAppId(w.appId)).toLowerCase().includes(q));
         }
+        if (isEmoji) return Emoji.family === "" ? [] : q === "" ? Emoji.inGroup(Emoji.groups[emojiGroup].name) : Emoji.search(q);
         return q === "" ? Clipboard.entries : Clipboard.entries.filter(e => !e.isImage && e.text.toLowerCase().includes(q));
     }
 
@@ -43,23 +49,35 @@ PanelWindow {
     }
     function setTab(i) {
         tab = (i + tabs.length) % tabs.length;
+        toTop();
+        if (tab === 2) Clipboard.refresh();
+        if (isEmoji) emojiGroup = Emoji.recent.length > 0 ? 0 : 1;
+    }
+    function setEmojiGroup(i) {
+        emojiGroup = (i + Emoji.groups.length) % Emoji.groups.length;
+        toTop();
+    }
+    function toTop() {
         list.currentIndex = 0;
         list.positionViewAtBeginning();
-        if (tab === 2) Clipboard.refresh();
+        grid.currentIndex = 0;
+        grid.positionViewAtBeginning();
     }
     function activate(i) {
         const item = results[i];
         if (!item) return;
         if (tab === 0) Apps.launch(item);
         else if (tab === 1) item.activate();
+        else if (isEmoji) Emoji.copy(item);
         else Clipboard.copy(item);
         Popups.close();
     }
     function removeCurrent() {
-        const item = results[list.currentIndex];
+        const item = results[view.currentIndex];
         if (!item) return;
         if (tab === 1) item.close();
         else if (tab === 2) Clipboard.remove(item);
+        else if (isEmoji && query === "" && emojiGroup === 0) Emoji.forget(item);
     }
 
     // ---- Dynamic island: grows out of the clock in the bar ----
@@ -91,7 +109,7 @@ PanelWindow {
     onShownChanged: {
         if (shown) {
             const ti = tabs.findIndex(t => t.key === Popups.launcherTab);
-            tab = ti >= 0 ? ti : 0;
+            setTab(ti >= 0 ? ti : 0);
             islandClose.stop();
             const item = Popups.originItem;
             const wasIsland = island;
@@ -111,8 +129,7 @@ PanelWindow {
         if (shown) {
             query = "";
             search.text = "";
-            list.currentIndex = 0;
-            list.positionViewAtBeginning();
+            toTop();
             Clipboard.refresh();
             search.forceActiveFocus();
         }
@@ -200,21 +217,26 @@ PanelWindow {
                     selectedTextColor: Theme.onPrimaryColor
                     clip: true
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 12 * Fonts.scale
-                    onTextChanged: { root.query = text; list.currentIndex = 0; list.positionViewAtBeginning(); }
+                    onTextChanged: { root.query = text; root.toTop(); }
 
                     Keys.onPressed: ev => {
                         const ctrl = ev.modifiers & Qt.ControlModifier;
                         const shift = ev.modifiers & Qt.ShiftModifier;
-                        const page = Math.max(1, Math.floor(list.height / 56));
+                        const row = root.isEmoji ? grid.columns : 1;
+                        const page = row * Math.max(1, Math.floor(root.view.height / (root.isEmoji ? grid.cellHeight : 56)));
                         if (ev.key === Qt.Key_Escape) Popups.close();
-                        else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) root.activate(list.currentIndex);
-                        else if (ev.key === Qt.Key_Down || (ctrl && ev.key === Qt.Key_J) || (ctrl && ev.key === Qt.Key_N)) list.move(1);
-                        else if (ev.key === Qt.Key_Up || (ctrl && ev.key === Qt.Key_K)) list.move(-1);
-                        else if (ev.key === Qt.Key_PageDown) list.move(page);
-                        else if (ev.key === Qt.Key_PageUp) list.move(-page);
+                        else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) root.activate(root.view.currentIndex);
+                        else if (root.isEmoji && ctrl && root.query === "" && ev.key === Qt.Key_Left) root.setEmojiGroup(root.emojiGroup - 1);
+                        else if (root.isEmoji && ctrl && root.query === "" && ev.key === Qt.Key_Right) root.setEmojiGroup(root.emojiGroup + 1);
+                        else if (root.isEmoji && !ctrl && !shift && ev.key === Qt.Key_Left) grid.move(-1);
+                        else if (root.isEmoji && !ctrl && !shift && ev.key === Qt.Key_Right) grid.move(1);
+                        else if (ev.key === Qt.Key_Down || (ctrl && ev.key === Qt.Key_J) || (ctrl && ev.key === Qt.Key_N)) root.view.move(row);
+                        else if (ev.key === Qt.Key_Up || (ctrl && ev.key === Qt.Key_K)) root.view.move(-row);
+                        else if (ev.key === Qt.Key_PageDown) root.view.move(page);
+                        else if (ev.key === Qt.Key_PageUp) root.view.move(-page);
                         else if (ev.key === Qt.Key_Tab) root.setTab(root.tab + 1);
                         else if (ev.key === Qt.Key_Backtab) root.setTab(root.tab - 1);
-                        else if (ctrl && ev.key >= Qt.Key_1 && ev.key <= Qt.Key_3) root.setTab(ev.key - Qt.Key_1);
+                        else if (ctrl && ev.key >= Qt.Key_1 && ev.key <= Qt.Key_4) root.setTab(ev.key - Qt.Key_1);
                         else if (ctrl && ev.key === Qt.Key_P && root.tab === 0 && root.results[list.currentIndex]) Apps.togglePin(root.results[list.currentIndex]);
                         else if (shift && ev.key === Qt.Key_Delete) root.removeCurrent();
                         else return;
@@ -225,7 +247,7 @@ PanelWindow {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         visible: !search.text
-                        text: root.tab === 0 ? "Search apps…" : root.tab === 1 ? "Search windows…" : "Search clipboard…"
+                        text: root.tab === 0 ? "Search apps…" : root.tab === 1 ? "Search windows…" : root.isEmoji ? "Search emoji…" : "Search clipboard…"
                         color: Theme.onSurfaceVariantColor
                         font: search.font
                     }
@@ -244,7 +266,8 @@ PanelWindow {
                         required property int index
                         readonly property bool current: root.tab === index
                         readonly property int count: index === 0 ? Apps.all.length
-                            : index === 1 ? ToplevelManager.toplevels.values.length : Clipboard.entries.length
+                            : index === 1 ? ToplevelManager.toplevels.values.length
+                            : index === 2 ? Clipboard.entries.length : Emoji.all.length
                         Layout.fillWidth: true
                         implicitHeight: 36
                         radius: Style.r(12)
@@ -284,6 +307,42 @@ PanelWindow {
                 }
             }
 
+            // ---- Emoji groups ----
+            RowLayout {
+                visible: root.isEmoji && root.query === "" && Emoji.family !== ""
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: Emoji.groups
+                    Rectangle {
+                        id: groupBtn
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: root.emojiGroup === index
+                        Layout.fillWidth: true
+                        implicitHeight: 34
+                        radius: Style.r(10)
+                        color: current ? Theme.hoverFill : groupMouse.containsMouse ? Theme.surfaceContainer : "transparent"
+                        border.width: current ? 1 : 0
+                        border.color: Theme.primary
+                        Text {
+                            anchors.centerIn: parent
+                            text: groupBtn.modelData.icon || "\uf017"
+                            color: Theme.primary
+                            font.family: groupBtn.modelData.icon ? Emoji.family : Fonts.iconFamily
+                            font.pointSize: 12 * Fonts.scale
+                        }
+                        MouseArea {
+                            id: groupMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { root.setEmojiGroup(groupBtn.index); search.forceActiveFocus(); }
+                        }
+                    }
+                }
+            }
+
             // ---- Results ----
             Item {
                 Layout.fillWidth: true
@@ -292,9 +351,10 @@ PanelWindow {
                 ListView {
                     id: list
                     anchors.fill: parent
+                    visible: !root.isEmoji
                     clip: true
                     spacing: 2
-                    model: root.results
+                    model: root.isEmoji ? [] : root.results
                     currentIndex: 0
                     highlightMoveDuration: 0
                     boundsBehavior: Flickable.StopAtBounds
@@ -354,7 +414,7 @@ PanelWindow {
                                     }
                                     Image {
                                         anchors.fill: parent
-                                        visible: row.isClip && row.modelData.isImage
+                                        visible: row.isClip && !!row.modelData.isImage
                                         source: row.isClip && row.modelData.isImage
                                             ? "file://" + row.modelData.thumb + "?" + Clipboard.thumbsVersion : ""
                                         sourceSize.width: 200
@@ -378,12 +438,14 @@ PanelWindow {
                                         Layout.fillWidth: true
                                         text: row.isApp ? row.modelData.name
                                             : row.isWindow ? (row.modelData.title || row.modelData.appId)
-                                            : row.modelData.isImage ? "Image" : row.modelData.text.replace(/\s+/g, " ").trim()
+                                            : row.modelData.isImage ? "Image" : (row.modelData.text || "").replace(/\s+/g, " ").trim()
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
                                         textFormat: Text.PlainText
                                         color: Theme.onSurfaceColor
-                                        font.family: Fonts.family; font.weight: row.selected ? Fonts.boldWeight : Fonts.weight; font.pointSize: 10.5 * Fonts.scale
+                                        // A copied emoji: the default font may not be able to draw it.
+                                        font.family: row.isClip && Emoji.family !== "" && Emoji.isEmoji(row.modelData.text) ? Emoji.family : Fonts.family
+                                        font.weight: row.selected ? Fonts.boldWeight : Fonts.weight; font.pointSize: 10.5 * Fonts.scale
                                     }
                                     Text {
                                         Layout.fillWidth: true
@@ -453,14 +515,67 @@ PanelWindow {
                     }
                 }
 
+                GridView {
+                    id: grid
+                    readonly property int columns: Math.max(1, Math.floor(width / Math.round(56 * Fonts.scale)))
+                    anchors.fill: parent
+                    visible: root.isEmoji
+                    clip: true
+                    cellWidth: Math.floor((width - 8) / columns)
+                    cellHeight: Math.round(54 * Fonts.scale)
+                    model: root.isEmoji ? root.results : []
+                    currentIndex: 0
+                    highlightMoveDuration: 0
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar {
+                        policy: grid.contentHeight > grid.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                        contentItem: Rectangle { implicitWidth: 4; radius: 2; color: Theme.outline }
+                    }
+
+                    function move(d) {
+                        if (count === 0) return;
+                        currentIndex = Math.max(0, Math.min(count - 1, currentIndex + d));
+                        positionViewAtIndex(currentIndex, GridView.Contain);
+                    }
+
+                    delegate: Item {
+                        id: cell
+                        required property var modelData
+                        required property int index
+                        width: grid.cellWidth
+                        height: grid.cellHeight
+                        Rectangle {
+                            anchors { fill: parent; margins: 2 }
+                            radius: Style.r(12)
+                            color: cell.GridView.isCurrentItem ? Theme.hoverFill : "transparent"
+                            border.width: cell.GridView.isCurrentItem ? 1 : 0
+                            border.color: Theme.primary
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            text: cell.modelData ? cell.modelData.char || "" : ""
+                            textFormat: Text.PlainText
+                            color: Theme.onSurfaceColor
+                            font.family: Emoji.family; font.pointSize: 20 * Fonts.scale
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.activate(cell.index)
+                            onPositionChanged: grid.currentIndex = cell.index
+                        }
+                    }
+                }
+
                 // Empty states
                 Column {
                     anchors.centerIn: parent
-                    visible: list.count === 0
+                    visible: root.results.length === 0
                     spacing: 10
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.tab === 2 && !Clipboard.available ? "\uf0ea" : "\uf002"
+                        text: root.tab === 2 && !Clipboard.available ? "\uf0ea" : root.isEmoji ? "\uf118" : "\uf002"
                         color: Theme.onSurfaceVariantColor
                         font.family: Fonts.iconFamily; font.pointSize: 26 * Fonts.scale
                     }
@@ -469,8 +584,10 @@ PanelWindow {
                         horizontalAlignment: Text.AlignHCenter
                         text: root.tab === 2 && !Clipboard.available
                             ? "Clipboard history needs cliphist:\nsudo xbps-install cliphist"
+                            : root.isEmoji && Emoji.family === ""
+                            ? (Emoji.fontChecked ? "Emoji need a colour font:\nsudo xbps-install noto-fonts-emoji" : "")
                             : root.query !== "" ? "Nothing matches “" + root.query + "”"
-                            : root.tab === 1 ? "No open windows" : "Nothing copied yet"
+                            : root.tab === 1 ? "No open windows" : root.isEmoji ? "No recent emoji yet" : "Nothing copied yet"
                         color: Theme.onSurfaceVariantColor
                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                     }
@@ -485,7 +602,8 @@ PanelWindow {
                     model: [
                         ["↵", root.tab === 0 ? "open" : root.tab === 1 ? "focus" : "copy"],
                         ["Tab", "switch"],
-                        root.tab === 0 ? ["Ctrl P", "pin"] : ["Shift Del", root.tab === 1 ? "close" : "remove"],
+                        root.tab === 0 ? ["Ctrl P", "pin"]
+                            : root.isEmoji && (root.query !== "" || root.emojiGroup !== 0) ? ["Ctrl ← →", "group"] : ["Shift Del", root.tab === 1 ? "close" : "remove"],
                         ["Esc", "close"]
                     ]
                     Row {
@@ -513,7 +631,18 @@ PanelWindow {
                         }
                     }
                 }
-                Item { Layout.fillWidth: true }
+                Item { Layout.fillWidth: !emojiName.visible }
+                Text {
+                    id: emojiName
+                    readonly property var item: root.isEmoji ? root.results[grid.currentIndex] : undefined
+                    visible: item !== undefined
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideRight
+                    text: item ? item.name || "" : ""
+                    color: Theme.onSurfaceColor
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
+                }
                 Text {
                     visible: root.tab === 2 && Clipboard.entries.length > 0
                     text: "Clear all"

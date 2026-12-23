@@ -76,8 +76,10 @@ Pick one in Settings > Bar.
 - **Password prompt**: built-in polkit agent, so programs that need your password can ask for it.
 - **App launcher**: Papirus icons, search as you type, pinned apps
   first (right-click or Ctrl+P), most used next. Tabs for open windows (focus or close them)
-  and clipboard history (text and image previews, needs cliphist). Fully usable from the keyboard:
-  ↑ ↓ PgUp PgDn, Enter, Tab / Ctrl+1-3 to switch tab, Shift+Del to close or remove, Esc.
+  and clipboard history (text and image previews, needs cliphist), and an emoji picker: search by
+  name or keyword, browse by group (Ctrl+← →), recently used first, Enter copies. It needs a colour
+  font Qt can draw: `noto-fonts-emoji`, or the one that comes with Firefox. Fully usable from the
+  keyboard: arrows, PgUp PgDn, Enter, Tab / Ctrl+1-4 to switch tab, Shift+Del to close or remove, Esc.
 - **Fingerprints**: add and delete fingers in Settings > Profile.
 - **Lock screen**: unlocks with fingerprint *or* password at the same time. Four clock styles
   (large, stacked, analog, minimal), 12- or 24-hour time, clock and login position, with a live
@@ -111,7 +113,8 @@ would do. The sections below describe the same steps for doing them by hand.
 ## Void packages
     sudo xbps-install -S awww matugen iproute2 mpv-mpris dbus NetworkManager bluez \
         brightnessctl pulseaudio-utils network-manager-applet python3 libnotify \
-        ImageMagick zenity fprintd tlp greetd cage papirus-icon-theme cliphist wl-clipboard wireguard-tools
+        ImageMagick zenity fprintd tlp greetd cage papirus-icon-theme cliphist wl-clipboard wireguard-tools \
+        noto-fonts-emoji
 Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen).
 
 ## ~/.config/sway/config
@@ -147,7 +150,7 @@ Remove any `output * bg ...` line: swaybg would cover or replace the awww wallpa
 Other IPC calls: `qs ipc call settings open <page>` (network, bluetooth, audio, screen, mouse,
 keyboard, bar, appearance, wallpaper, notifications, lock, shortcuts, profile, about),
 `qs ipc call settings search <text>`, `qs ipc call notifications toggle` / `toggleDnd` / `clear`,
-`qs ipc call launcher toggle` / `open apps|windows|clipboard`, `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
+`qs ipc call launcher toggle` / `open apps|windows|clipboard|emoji`, `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen
 `qs ipc call lock lock` locks the session (ext-session-lock). Fingerprint and password are checked

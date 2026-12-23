@@ -40,7 +40,7 @@ ShellRoot {
     // One password prompt for the whole session, on the screen you work on.
     PolkitDialog { bar: Popups.focusedBar }
 
-    // App launcher: qs ipc call launcher toggle | open <apps|windows|clipboard>
+    // App launcher: qs ipc call launcher toggle | open <apps|windows|clipboard|emoji>
     IpcHandler {
         target: "launcher"
         function toggle(): void {
