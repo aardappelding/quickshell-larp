@@ -25,6 +25,7 @@ Page {
 
         Text {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: Settings.themeName === "Wallpaper"
                 ? (Wallpapers.error !== "" ? Wallpapers.error : "Colours are generated from the wallpaper with matugen.")
                 : "Preset colour scheme."
@@ -54,6 +55,7 @@ Page {
 
         Text {
             text: "Folder: " + Settings.wallpaperDir
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
         }
@@ -77,6 +79,7 @@ Page {
         Text {
             visible: Wallpapers.files.length === 0
             text: "No images in " + Settings.wallpaperDir
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: Qt.application.font.pointSize * Fonts.scale
         }

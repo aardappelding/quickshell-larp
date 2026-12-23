@@ -42,6 +42,7 @@ Page {
                     anchors.centerIn: parent
                     visible: face.status !== Image.Ready
                     text: Profile.username.charAt(0).toUpperCase()
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.pointSize: 32 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
@@ -52,6 +53,7 @@ Page {
                 spacing: 8
                 Text {
                     text: Profile.username
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.pointSize: 15 * Fonts.scale; font.weight: Fonts.boldWeight
                 }
@@ -72,6 +74,7 @@ Page {
                     visible: Profile.error !== ""
                     Layout.fillWidth: true
                     text: Profile.error
+                    textFormat: Text.PlainText
                     color: Theme.danger
                     wrapMode: Text.Wrap
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
@@ -195,11 +198,13 @@ Page {
                     spacing: 2
                     Text {
                         text: "Adding " + Fingerprint.label(Fingerprint.enrolling).toLowerCase()
+                        textFormat: Text.PlainText
                         color: Theme.onSurfaceColor
                         font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: Fonts.boldWeight
                     }
                     Text {
                         text: Fingerprint.status
+                        textFormat: Text.PlainText
                         color: Fingerprint.statusIsError ? Theme.danger : Theme.onSurfaceVariantColor
                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                     }
@@ -231,6 +236,7 @@ Page {
         Text {
             visible: Fingerprint.enrolling === "" && Fingerprint.status !== ""
             text: Fingerprint.status
+            textFormat: Text.PlainText
             color: Fingerprint.statusIsError ? Theme.danger : Theme.primary
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
         }

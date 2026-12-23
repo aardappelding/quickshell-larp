@@ -19,7 +19,9 @@ REPO_URL="https://github.com/aardappelding/quickshell-larp.git"
 TARGET="$HOME/.config/quickshell"
 SWAY_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/sway/config"
 MATUGEN_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml"
-FONT_URL="https://github.com/google/fonts/raw/main/ofl/redhatdisplay/RedHatDisplay%5Bwght%5D.ttf"
+# One exact version of the font, so its checksum can be checked.
+FONT_URL="https://github.com/google/fonts/raw/105f8a8f7b4a7a48cf21cd39bb11a2d14f920fd6/ofl/redhatdisplay/RedHatDisplay%5Bwght%5D.ttf"
+FONT_SHA256="46c9d4c4a2415e7e72020b318f5cda2bcbc9018d78b1a67e480a76d8d6e4b379"
 
 PACKAGES=(
     # shell and compositor
@@ -153,10 +155,19 @@ step "Fonts and folders"
 if fc-list : family 2>/dev/null | grep -i "Red Hat Display" >/dev/null; then
     ok "Red Hat Display is installed"
 elif ask "Download the Red Hat Display font (used on the lock and login screen)?" y; then
-    run mkdir -p "$HOME/.local/share/fonts"
-    run curl -fsSL -o "$HOME/.local/share/fonts/RedHatDisplay[wght].ttf" "$FONT_URL"
-    run fc-cache -f "$HOME/.local/share/fonts" >/dev/null
-    ok "font installed to ~/.local/share/fonts"
+    if [ "$DRY" = 1 ]; then echo "  [dry-run] download $FONT_URL to ~/.local/share/fonts"
+    else
+        tmp=$(mktemp)
+        if curl -fsSL -o "$tmp" "$FONT_URL" && echo "$FONT_SHA256  $tmp" | sha256sum -c --status; then
+            mkdir -p "$HOME/.local/share/fonts"
+            install -m 644 "$tmp" "$HOME/.local/share/fonts/RedHatDisplay[wght].ttf"
+            fc-cache -f "$HOME/.local/share/fonts" >/dev/null
+            ok "font installed to ~/.local/share/fonts"
+        else
+            warn "the font could not be downloaded, or is not the expected file; skipped"
+        fi
+        rm -f "$tmp"
+    fi
 fi
 if [ -d "$HOME/bg" ]; then ok "~/bg exists ($(find "$HOME/bg" -maxdepth 1 -type f | wc -l) files)"
 else run mkdir -p "$HOME/bg"; ok "created ~/bg: put .jpg / .png wallpapers there"; fi
@@ -165,9 +176,11 @@ else warn "no ~/.face yet: pick a profile picture later in Settings > Profile"; 
 
 # ---------- 5. sway config ----------
 step "Sway config ($SWAY_CONFIG)"
+START="sh ~/.config/quickshell/scripts/start.sh"
 SWAY_BLOCK="# >>> quickshell-larp >>>
 # Added by quickshell-larp install.sh. Remove this block to undo.
-exec quickshell -n
+# Starts the shell, and starts it again after a crash.
+exec_always $START
 bindsym \$mod+c exec qs ipc call quicksettings toggle
 bindsym \$mod+p exec qs ipc call mediaplayer toggle
 bindsym \$mod+t exec qs ipc call themeswitcher toggle
@@ -192,11 +205,14 @@ include ~/.config/sway/quickshell-input.conf
 include ~/.config/sway/outputs
 include ~/.config/sway/workspaces
 # <<< quickshell-larp <<<"
+# A line that starts the shell: directly (older installs), or through start.sh.
+OLD_START="^[[:space:]]*exec(_always)?[[:space:]]+(qs|quickshell)([[:space:]]+(-n|--no-duplicate))?[[:space:]]*\$"
+STARTS_SHELL="$OLD_START|^[[:space:]]*exec(_always)?[[:space:]].*quickshell/scripts/start\.sh"
 if [ ! -f "$SWAY_CONFIG" ]; then
     warn "no sway config found. Copy /etc/sway/config to $SWAY_CONFIG first, then run this again."
 elif grep -q ">>> quickshell-larp >>>" "$SWAY_CONFIG"; then
     ok "quickshell block already present"
-elif grep -qE "^[[:space:]]*exec(_always)?[[:space:]]+(qs|quickshell)\b" "$SWAY_CONFIG"; then
+elif grep -qE "$STARTS_SHELL" "$SWAY_CONFIG"; then
     ok "sway already starts Quickshell; not touching it (see README for the keybinds)"
 else
     # Lines that would clash with the new block
@@ -216,9 +232,17 @@ else
         fi
     fi
 fi
+# Older installs start the shell directly. Then nothing brings it back after a crash, which
+# leaves you locked out if the screen was locked.
+if [ -f "$SWAY_CONFIG" ] && grep -qE "$OLD_START" "$SWAY_CONFIG" \
+    && ask "Let sway start Quickshell again after a crash? (changes one line, a backup is made)" y; then
+    [ -f "$SWAY_CONFIG.bak-$STAMP" ] || run cp "$SWAY_CONFIG" "$SWAY_CONFIG.bak-$STAMP"
+    run sed -i -E "s#$OLD_START#exec_always $START#" "$SWAY_CONFIG"
+    ok "sway now uses scripts/start.sh"
+fi
 # Settings > Screen saves to these two files. Configs from an older install, or set up
 # by hand, may not include them yet; without that the layout is lost at the next login.
-if [ -f "$SWAY_CONFIG" ] && grep -qE "^[[:space:]]*exec(_always)?[[:space:]]+(qs|quickshell)\b" "$SWAY_CONFIG"; then
+if [ -f "$SWAY_CONFIG" ] && grep -qE "$STARTS_SHELL" "$SWAY_CONFIG"; then
     missing=""
     for f in outputs workspaces; do
         grep -qE "^[[:space:]]*include[[:space:]]+[\"']?([^[:space:]]*/)?$f[\"']?[[:space:]]*\$" "$SWAY_CONFIG" \
@@ -318,7 +342,7 @@ if [ -x "$SRC/.venv/bin/python" ]; then
     ok "Python environment exists"
 elif ask "Set up the Python environment for Google Calendar sync?" n; then
     run python3 -m venv "$SRC/.venv"
-    run "$SRC/.venv/bin/pip" install -q google-api-python-client google-auth-httplib2 google-auth-oauthlib
+    run "$SRC/.venv/bin/pip" install -q -r "$SRC/scripts/requirements.txt"
     ok "done. Next: put your OAuth credentials.json in $SRC/secrets/ (see README) and run:"
     echo "      $SRC/.venv/bin/python $SRC/scripts/gcal_sync.py list"
 fi
@@ -331,7 +355,7 @@ if pgrep -x sway >/dev/null && [ "$DRY" = 0 ]; then
         echo "  Quickshell is running and reloads by itself. Run 'swaymsg reload' for the new keybinds."
     elif ask "Start Quickshell now?" y; then
         swaymsg reload >/dev/null 2>&1 || true
-        swaymsg exec quickshell >/dev/null
+        swaymsg exec "$START" >/dev/null
         ok "started"
     fi
 else

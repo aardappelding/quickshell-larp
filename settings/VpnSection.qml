@@ -66,6 +66,7 @@ ColumnLayout {
         Text {
             Layout.preferredWidth: 150 * Fonts.scale
             text: field.label
+            textFormat: Text.PlainText
             color: Theme.onSurfaceColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
         }

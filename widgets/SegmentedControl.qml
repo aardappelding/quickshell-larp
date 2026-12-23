@@ -40,6 +40,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData.label
+                    textFormat: Text.PlainText
                     color: parent.index === root.index ? Theme.onPrimaryColor : Theme.onSurfaceColor
                     font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.weight: (parent.index === root.index) ? Fonts.boldWeight : Fonts.weight
                     Behavior on color { ColorAnimation { duration: Style.d(150) } }

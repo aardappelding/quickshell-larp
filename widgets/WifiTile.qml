@@ -4,10 +4,10 @@ import qs.services
 
 // Click toggles Wi-Fi, the chevron lists networks, right click opens settings.
 ToggleTile {
-    icon: SystemState.isWifiOn ? SystemState.getWifiIcon(Network.wifiSignal) : "󰤮"
+    icon: active ? SystemState.getWifiIcon(Network.wifiSignal) : "󰤮"
     label: "Wi-Fi"
-    sublabel: !SystemState.isWifiOn ? "Off" : Network.wifiConnected ? (Network.info.wifi_ssid || "Connected") : "Not connected"
-    active: SystemState.isWifiOn
-    onToggled: SystemState.toggleWifi()
+    sublabel: !active ? "Off" : Wifi.active ? Wifi.active.name : "Not connected"
+    active: Wifi.enabled
+    onToggled: Wifi.toggle()
     onSecondaryClicked: Popups.openSettings("network")
 }

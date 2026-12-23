@@ -7,5 +7,6 @@ Pill {
     visible: Network.ethConnected
     icon: "󰈀"
     tooltipText: Network.ethText
+    onHoveredChanged: if (hovered) Network.refresh()
     onClicked: Popups.close()
 }

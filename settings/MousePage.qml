@@ -104,6 +104,7 @@ Page {
         Text {
             Layout.fillWidth: true
             text: Inputs.pointerNames.join(" · ")
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor
             wrapMode: Text.Wrap
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale

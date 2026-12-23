@@ -171,6 +171,7 @@ PanelWindow {
                             Text {
                                 width: parent.width
                                 text: res.modelData.title
+                                textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: res.current ? Theme.onPrimaryColor : Theme.onSurfaceColor
                                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10.5 * Fonts.scale

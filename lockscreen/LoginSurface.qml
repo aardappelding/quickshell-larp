@@ -350,6 +350,7 @@ Item {
                     anchors.centerIn: parent
                     visible: avatarImg.status !== Image.Ready
                     text: root.username.charAt(0).toUpperCase()
+                    textFormat: Text.PlainText
                     color: "white"
                     font.family: root.fontFamily; font.pixelSize: 48; font.weight: Font.Bold
                 }
@@ -359,6 +360,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.username
+            textFormat: Text.PlainText
             color: "white"
             font.family: root.fontFamily; font.pixelSize: 18; font.weight: Font.Bold
             topPadding: 4
@@ -472,6 +474,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.message !== ""
             text: root.message
+            textFormat: Text.PlainText
             width: Math.min(implicitWidth, 320)
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter

@@ -30,6 +30,7 @@ Rectangle {
         anchors.left: iconText.right; anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
+        textFormat: Text.PlainText
         color: root.selected ? Theme.onPrimaryColor : Theme.onSurfaceColor
         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 11 * Fonts.scale
     }

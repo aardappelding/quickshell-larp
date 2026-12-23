@@ -9,6 +9,8 @@ import qs.services
 // Session lock (replaces swaylock). Fingerprint and password are checked at
 // the same time with two PAM contexts, using the configs in ../pam/, so
 // either one unlocks. Lock with: qs ipc call lock lock
+// It also locks before the computer sleeps and when nothing happens for a while
+// (Settings > Lock screen).
 Scope {
     id: root
 
@@ -19,15 +21,40 @@ Scope {
     property string fingerprintHint: ""
     property string pendingPassword: ""
     property bool fingerprintUsable: true
+    // After this many fingers that don't match, only the password unlocks.
+    readonly property int maxScans: 5
+    property int failedScans: 0
+    readonly property bool scansUsedUp: failedScans >= maxScans
+    readonly property string usedUpHint: "Too many tries, use your password"
+
+    // Quickshell reloads when one of its files changes, and a reload would start out
+    // unlocked: no reloading while locked. After a crash the screen stays locked but
+    // empty; this file tells the restarted shell to show the lock screen again.
+    onLockedChanged: Quickshell.watchFiles = !locked
+    FileView {
+        id: lockedMark
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-locked"
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+    Component.onCompleted: if (lockedMark.text().trim() === "1") lock()
+
+    IdleMonitor {
+        enabled: Settings.lockIdleMinutes > 0 && !root.locked
+        timeout: Math.max(1, Settings.lockIdleMinutes) * 60
+        onIsIdleChanged: if (isIdle) root.lock()
+    }
 
     signal resetInputs()
 
     function lock() {
         if (locked) return;
-        message = ""; busy = false; fingerprintUsable = true;
+        message = ""; busy = false; fingerprintUsable = true; failedScans = 0;
         Popups.close();
+        lockedMark.setText("1");
         locked = true;
-        startFingerprint();
+        if (!sleep.sleeping) startFingerprint(); // otherwise it starts after waking up
     }
     function unlock() {
         retry.stop(); wakeRetry.stop(); waitFresh.running = false;
@@ -36,20 +63,22 @@ Scope {
         password.abort();
         fingerprintHint = "";
         locked = false;
+        lockedMark.setText("0");
         resetInputs();
     }
     readonly property string enterHint: "Press Enter to use your fingerprint"
     // Empty Enter: start listening for a finger again (after a timeout or error).
     function retryFingerprint() {
         if (!locked) return;
-        fingerprintUsable = true;
         message = "";
+        if (scansUsedUp) { fingerprintHint = usedUpHint; return; }
+        fingerprintUsable = true;
         if (fingerprint.active) { fingerprintHint = "Touch the fingerprint reader"; return; }
         fingerprintHint = "Touch the fingerprint reader";
         fingerprint.start();
     }
     function startFingerprint() {
-        if (!locked || !fingerprintUsable || fingerprint.active) return;
+        if (!locked || !fingerprintUsable || scansUsedUp || fingerprint.active) return;
         fingerprint.start();
     }
     function tryPassword(pw) {
@@ -100,7 +129,8 @@ Scope {
                 root.fingerprintHint = Fingerprint.fingers.length > 0 ? root.enterHint : "";
                 return;
             }
-            root.fingerprintHint = "Not recognised, try again";
+            root.failedScans++;
+            root.fingerprintHint = root.scansUsedUp ? root.usedUpHint : "Not recognised, try again";
             retry.restart();
         }
         // onCompleted(Error) always follows and handles it.
@@ -139,8 +169,10 @@ Scope {
     SleepWatch {
         id: sleep
         name: "Quickshell lock screen"
-        inhibit: root.locked
+        inhibit: root.locked || Settings.lockOnSleep
+        hold: root.locked && !sessionLock.secure
         onAboutToSleep: {
+            if (Settings.lockOnSleep) root.lock();
             retry.stop(); wakeRetry.stop(); waitFresh.running = false;
             if (fingerprint.active) fingerprint.abort();
             root.fingerprintHint = "";
@@ -149,6 +181,7 @@ Scope {
             if (!root.locked) return;
             retry.stop();
             if (fingerprint.active) fingerprint.abort();
+            if (root.scansUsedUp) { root.fingerprintHint = root.usedUpHint; return; }
             root.fingerprintUsable = true;
             root.fingerprintHint = "";
             root.wakeTries = 6;
@@ -175,6 +208,7 @@ Scope {
     }
 
     WlSessionLock {
+        id: sessionLock
         locked: root.locked
 
         WlSessionLockSurface {

@@ -35,7 +35,13 @@ Singleton {
     property int countdown: 0
 
     // ---- Helpers ----
-    function outputId(o) { return [o.make, o.model, o.serial].join(" "); }
+    // The monitor itself says what it is called, and that goes into sway commands. A name
+    // with a quote, $ or line break in it could add commands of its own, so then the
+    // connector ("DP-1") is used, which sway accepts too.
+    function outputId(o) {
+        const id = [o.make, o.model, o.serial].join(" ");
+        return /^[\w .,:()+\/-]+$/.test(id) ? id : o.name;
+    }
     function modeString(m) { return m.width + "x" + m.height + "@" + (m.refresh / 1000).toFixed(3) + "Hz"; }
     function rotated(t) { return t === "90" || t === "270" || t === "flipped-90" || t === "flipped-270"; }
     function logicalSize(st) {

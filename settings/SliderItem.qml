@@ -31,6 +31,7 @@ SettingsItem {
         Layout.preferredWidth: 58
         horizontalAlignment: Text.AlignRight
         text: root.format(slider.value)
+        textFormat: Text.PlainText
         color: Theme.onSurfaceVariantColor
         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
     }

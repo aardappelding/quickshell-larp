@@ -118,7 +118,7 @@ would do. The sections below describe the same steps for doing them by hand.
 Fonts: "Symbols Nerd Font", Fira Code and Red Hat Display (lock and login screen).
 
 ## ~/.config/sway/config
-    exec quickshell -n
+    exec_always sh ~/.config/quickshell/scripts/start.sh       # starts it again after a crash
     bindsym $mod+c exec qs ipc call quicksettings toggle
     bindsym $mod+p exec qs ipc call mediaplayer toggle
     bindsym $mod+t exec qs ipc call themeswitcher toggle      # opens Settings > Wallpaper & Theme
@@ -153,14 +153,21 @@ keyboard, bar, appearance, wallpaper, notifications, lock, shortcuts, profile, a
 `qs ipc call launcher toggle` / `open apps|windows|clipboard|emoji`, `qs ipc call polkit cancel`, `qs ipc call power reboot` / `poweroff`.
 
 ## Lock screen
-`qs ipc call lock lock` locks the session (ext-session-lock). Fingerprint and password are checked
-side by side with the PAM files in `pam/`, so either one unlocks. Add or delete fingers
-in Settings > Profile.
+`qs ipc call lock lock` locks the session (ext-session-lock). It also locks before the computer
+sleeps and after 10 minutes without input; change both in Settings > Lock screen.
+
+Fingerprint and password are checked side by side with the PAM files in `pam/`, so either one
+unlocks. After five fingers that don't match, only the password works. Add or delete fingers in
+Settings > Profile.
 
 fprintd can stop working after a suspend until it has been idle for 30 seconds; scans on the lock
 screen and for sudo fail until then. This sleep hook (installed by `install.sh`) restarts it:
 
     sudo install -D -m 755 ~/.config/quickshell/system/fprintd-sleep.sh /etc/elogind/system-sleep/50-fprintd
+
+Changes to the shell's files are not loaded while the screen is locked, as a reload would unlock
+it. If Quickshell crashes, sway keeps the screen locked and `scripts/start.sh` brings the lock
+screen back.
 
 ## Login screen (greetd)
 Login screen runs on greetd inside cage:
@@ -189,7 +196,7 @@ The calendar popup syncs two-way with Google Calendar using a local Python virtu
 ```sh
 cd ~/.config/quickshell
 python3 -m venv .venv
-.venv/bin/pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib
+.venv/bin/pip install -r scripts/requirements.txt
 ```
 
 2. In [Google Cloud Console](https://console.cloud.google.com/), create a project, enable the
@@ -235,4 +242,5 @@ Settings are saved automatically (settings.json in Quickshell's state directory)
     matugen/      Quickshell colour template
     screenshots/  pictures used in this README
     secrets/      local OAuth credentials.json (gitignored)
+    tests/        sh tests/run.sh checks the services and the calendar script
     .venv/        Python virtual environment for gcal_sync.py (gitignored)

@@ -106,6 +106,7 @@ PanelWindow {
                             Text {
                                 Layout.fillWidth: true
                                 text: card.n.appName || "Notification"
+                                textFormat: Text.PlainText
                                 color: Theme.onSurfaceVariantColor
                                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                                 elide: Text.ElideRight
@@ -125,6 +126,7 @@ PanelWindow {
                         Text {
                             Layout.fillWidth: true
                             text: card.n.summary
+                            textFormat: Text.PlainText
                             color: Theme.onSurfaceColor
                             font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: Fonts.boldWeight
                             wrapMode: Text.Wrap
@@ -134,8 +136,8 @@ PanelWindow {
                         Text {
                             Layout.fillWidth: true
                             visible: card.n.body !== ""
-                            text: card.n.body
-                            textFormat: Text.StyledText
+                            text: Notifs.plain(card.n.body)
+                            textFormat: Text.PlainText
                             color: Theme.onSurfaceColor
                             opacity: 0.85
                             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale

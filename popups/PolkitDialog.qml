@@ -112,15 +112,30 @@ Scope {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     text: root.flow ? root.flow.message : ""
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceVariantColor
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "as " + Profile.username
+                    // Whose password is asked for: not always your own.
+                    readonly property var who: root.flow ? root.flow.selectedIdentity : null
+                    text: "as " + (who ? who.displayName || who.string : Profile.username)
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceVariantColor; opacity: 0.7
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
+                }
+
+                // What is asked for exactly; the message above comes from the program.
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.flow ? root.flow.actionId : ""
+                    textFormat: Text.PlainText
+                    elide: Text.ElideMiddle
+                    color: Theme.onSurfaceVariantColor; opacity: 0.7
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
                 }
 
                 // Password field
@@ -151,6 +166,7 @@ Scope {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
                             visible: !field.text
+                            textFormat: Text.PlainText
                             text: {
                                 const p = root.flow ? root.flow.inputPrompt.trim().replace(/:$/, "") : "";
                                 return p !== "" ? p : "Password";
@@ -167,6 +183,7 @@ Scope {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     visible: text !== ""
+                    textFormat: Text.PlainText
                     text: root.error !== "" ? root.error
                         : root.busy ? "Checking…"
                         : root.flow ? root.flow.supplementaryMessage : ""
@@ -194,6 +211,7 @@ Scope {
                             Text {
                                 anchors.centerIn: parent
                                 text: btn.modelData.label
+                                textFormat: Text.PlainText
                                 color: btn.modelData.primary ? Theme.onPrimaryColor : Theme.onSurfaceColor
                                 font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: (btn.modelData.primary) ? Fonts.boldWeight : Fonts.weight
                             }

@@ -59,7 +59,7 @@ ShellRoot {
         target: "quicksettings"
         function toggle(): void { Popups.toggle("quicksettings") }
         function toggleBluetooth(): void { SystemState.toggleBluetooth() }
-        function toggleWifi(): void { SystemState.toggleWifi() }
+        function toggleWifi(): void { Wifi.toggle() }
     }
     IpcHandler {
         target: "mediaplayer"

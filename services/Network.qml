@@ -4,14 +4,16 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
+// The connections shown in the bar. Wi-Fi comes from NetworkManager directly; the details,
+// cable and VPNs from netinfo.sh, which runs when something changed or is looked at.
 Singleton {
     id: root
     property var info: ({})
     property var vpns: []            // connected VPNs: [{ ip, type, name }]
 
-    readonly property bool wifiConnected: !!info.wifi_dev
+    readonly property bool wifiConnected: Wifi.active !== null
     readonly property bool ethConnected: !!info.eth_dev
-    readonly property int wifiSignal: parseInt(info.wifi_signal) || 0
+    readonly property int wifiSignal: Wifi.percent(Wifi.active)
 
     function band(mhz) {
         const f = parseInt(mhz);
@@ -25,15 +27,15 @@ Singleton {
     }
 
     readonly property string wifiText: {
-        if (!SystemState.isWifiOn) return "Wi-Fi is off";
+        if (!Wifi.enabled) return "Wi-Fi is off";
         if (!wifiConnected) return "Wi-Fi not connected";
-        return "SSID: " + (info.wifi_ssid || "(hidden)")
-            + "\nBand: " + band(info.wifi_freq) + " (" + info.wifi_freq + " MHz)"
+        return "SSID: " + Wifi.active.name
+            + "\nBand: " + band(info.wifi_freq) + (info.wifi_freq ? " (" + info.wifi_freq + " MHz)" : "")
             + "\nSignal: " + wifiSignal + "%"
             + "\nLink rate: " + (info.wifi_rate || "unknown")
             + "\nIP: " + (info.wifi_ip || "none")
             + "\nGateway: " + (info.wifi_gw || "none")
-            + "\nInterface: " + info.wifi_dev;
+            + "\nInterface: " + (info.wifi_dev || "unknown");
     }
     readonly property string ethText: {
         if (!ethConnected) return "";
@@ -48,11 +50,14 @@ Singleton {
         + (v.type === "wireguard" ? "\nType: WireGuard" : "")
         + "\nIP: " + (v.ip || "none")).join("\n\n")
 
-    function refresh() { if (!proc.running) proc.running = true }
+    property bool again: false
+    function refresh() { if (proc.running) again = true; else proc.running = true; }
 
     Process {
         id: proc
+        running: true
         command: ["sh", Quickshell.shellPath("scripts/netinfo.sh")]
+        onRunningChanged: if (!running && root.again) { root.again = false; settle.restart(); }
         stdout: StdioCollector {
             onStreamFinished: {
                 const result = {}, vpns = [];
@@ -68,5 +73,15 @@ Singleton {
             }
         }
     }
-    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+
+    // Says something for every connection that comes, goes or changes.
+    Process {
+        id: monitor
+        running: true
+        command: ["env", "LC_ALL=C", "nmcli", "monitor"]
+        stdout: SplitParser { onRead: settle.restart() }
+        onRunningChanged: if (!running) restartMonitor.restart()
+    }
+    Timer { id: restartMonitor; interval: 10000; onTriggered: { monitor.running = true; root.refresh(); } }
+    Timer { id: settle; interval: 400; onTriggered: root.refresh() }
 }

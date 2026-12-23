@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
+import "../services/CalendarLogic.js" as Logic
 
 BarPopup {
     id: popup
@@ -24,8 +25,21 @@ BarPopup {
     property bool editorUpdateSeries: true
     property bool editorAllDay: false
 
-    // Recurrence state: "", "DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY", "YEARLY"
+    // Waiting for the event in this editor to be saved. It closes when that worked;
+    // otherwise it stays open with the error, so nothing typed is lost.
+    property bool savingHere: false
+    Connections {
+        target: Calendar
+        function onSaved() { if (popup.savingHere) { popup.savingHere = false; popup.editorOpen = false; } }
+        function onSaveFailed() { popup.savingHere = false }
+    }
+    onEditorOpenChanged: { savingHere = false; Calendar.saveError = ""; }
+    // How the event was when the editor opened: only what was changed is sent.
+    property var opened: ({ rule: "", reminder: "", start: "" })
+
+    // Recurrence state: "", "DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY", "YEARLY" or "CUSTOM"
     property string editorRepeatFreq: ""
+    property string editorCustomRule: ""
     // Recurrence end: "FOREVER", "COUNT", "UNTIL"
     property string editorRepeatEnd: "FOREVER"
     property string editorReminder: "default"
@@ -115,55 +129,17 @@ BarPopup {
     }
 
     function parseRruleIntoForm(rrule) {
-        popup.editorRepeatFreq = "";
-        popup.editorRepeatEnd = "FOREVER";
-        countInput.text = "10";
-        untilInput.text = "";
-
-        if (!rrule) return;
-        const clean = rrule.replace(/^RRULE:/, "");
-        const parts = {};
-        clean.split(";").forEach(pair => {
-            const kv = pair.split("=");
-            if (kv.length === 2) parts[kv[0]] = kv[1];
-        });
-
-        const freq = parts["FREQ"] || "";
-        const interval = parseInt(parts["INTERVAL"] || "1", 10);
-        if (freq === "WEEKLY" && interval === 2) {
-            popup.editorRepeatFreq = "BIWEEKLY";
-        } else if (["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq)) {
-            popup.editorRepeatFreq = freq;
-        }
-
-        if (parts["COUNT"]) {
-            popup.editorRepeatEnd = "COUNT";
-            countInput.text = parts["COUNT"];
-        } else if (parts["UNTIL"]) {
-            popup.editorRepeatEnd = "UNTIL";
-            const u = parts["UNTIL"].slice(0, 8);
-            if (u.length === 8) {
-                untilInput.text = u.slice(0, 4) + "-" + u.slice(4, 6) + "-" + u.slice(6, 8);
-            }
-        }
+        const f = Logic.parseRule(rrule);
+        popup.editorRepeatFreq = f.freq;
+        popup.editorRepeatEnd = f.end;
+        popup.editorCustomRule = f.custom;
+        countInput.text = f.count;
+        untilInput.text = f.until;
     }
 
     function buildRruleString() {
-        if (popup.editorRepeatFreq === "") return "";
-        let rule = popup.editorRepeatFreq === "BIWEEKLY"
-            ? "RRULE:FREQ=WEEKLY;INTERVAL=2"
-            : "RRULE:FREQ=" + popup.editorRepeatFreq;
-
-        if (popup.editorRepeatEnd === "COUNT") {
-            const n = Math.max(1, parseInt(countInput.text.trim() || "10", 10) || 10);
-            rule += ";COUNT=" + n;
-        } else if (popup.editorRepeatEnd === "UNTIL") {
-            const digits = untilInput.text.trim().replace(/-/g, "").slice(0, 8);
-            if (digits.length === 8) {
-                rule += popup.editorAllDay ? ";UNTIL=" + digits : ";UNTIL=" + digits + "T235959Z";
-            }
-        }
-        return rule;
+        return Logic.buildRule({ freq: popup.editorRepeatFreq, end: popup.editorRepeatEnd, custom: popup.editorCustomRule,
+                                 count: countInput.text, until: untilInput.text, allDay: popup.editorAllDay });
     }
 
     function openCreateForm() {
@@ -202,6 +178,7 @@ BarPopup {
         }
         locationInput.text = ev.location || "";
         descInput.text = ev.description || "";
+        popup.opened = { rule: popup.buildRruleString(), reminder: popup.editorReminder, start: startInput.text.slice(0, 10) };
         popup.editorOpen = true;
         titleInput.forceActiveFocus();
     }
@@ -220,7 +197,7 @@ BarPopup {
 
     function saveEvent() {
         const title = titleInput.text.trim();
-        if (title === "") return;
+        if (title === "" || Calendar.saving) return;
 
         let startIso = "";
         let endIso = "";
@@ -237,18 +214,27 @@ BarPopup {
         const loc = locationInput.text.trim();
         const desc = descInput.text.trim();
 
+        const ev = { summary: title, start: startIso, end: endIso, description: desc, location: loc,
+                     allDay: popup.editorAllDay, colorId: popup.editorColorId };
+        popup.savingHere = true;
         if (popup.editingEventId === "") {
-            Calendar.createEvent(title, startIso, endIso, desc, loc, popup.editorAllDay, rrule, popup.editorReminder, popup.editorColorId);
-        } else {
-            const updateSeries = popup.editingRecurringId !== "" && popup.editorUpdateSeries;
-            Calendar.updateEvent(popup.editingEventId, title, startIso, endIso, desc, loc, popup.editorAllDay, rrule, popup.editorReminder, popup.editorColorId, updateSeries);
+            Calendar.createEvent(Object.assign(ev, { recurrence: rrule, reminder: popup.editorReminder }));
+            return;
         }
-        popup.editorOpen = false;
+        ev.id = popup.editingEventId;
+        ev.updateSeries = popup.editingRecurringId !== "" && popup.editorUpdateSeries;
+        // The editor shows less than there is (one alert, simple rules), so sending these
+        // back unchanged would lose the rest. A simple rule goes along with a new date.
+        const moved = startIso.slice(0, 10) !== popup.opened.start && popup.editorRepeatFreq !== "CUSTOM";
+        if (rrule !== popup.opened.rule || moved) ev.recurrence = rrule;
+        if (popup.editorReminder !== popup.opened.reminder) ev.reminder = popup.editorReminder;
+        Calendar.updateEvent(ev);
     }
 
     onShownChanged: {
         if (shown) {
-            popup.editorOpen = false;
+            // Keep an event that is still being saved, or couldn't be.
+            if (!popup.savingHere && Calendar.saveError === "") popup.editorOpen = false;
             goToday();
             Calendar.refresh();
         }
@@ -455,6 +441,7 @@ BarPopup {
                         Text {
                             Layout.fillWidth: true
                             text: modelData.summary
+                            textFormat: Text.PlainText
                             color: Theme.onSurfaceColor
                             font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: Fonts.boldWeight
                             wrapMode: Text.Wrap
@@ -466,6 +453,7 @@ BarPopup {
                             visible: (modelData.location || "") !== ""
                             Layout.fillWidth: true
                             text: "\uf3c5 " + modelData.location
+                            textFormat: Text.PlainText
                             color: Theme.onSurfaceVariantColor
                             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                             elide: Text.ElideRight
@@ -794,11 +782,21 @@ BarPopup {
                     onClicked: popup.editorOpen = false
                 }
 
-                Item { Layout.fillWidth: true }
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Calendar.saveError !== "" ? "Not saved: " + Calendar.saveError : ""
+                    textFormat: Text.PlainText
+                    color: Theme.danger
+                    font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
 
                 Pill {
                     icon: "\uf00c"
-                    text: "Save"
+                    text: popup.savingHere ? "Saving..." : "Save"
                     onClicked: popup.saveEvent()
                 }
             }

@@ -5,7 +5,8 @@ import Quickshell.Io
 
 // Clipboard history through cliphist. While the shell runs it keeps two
 // wl-paste watchers going that store every copied text and image.
-// Images get a small preview file in ~/.cache/quickshell/clipboard/.
+// Images get a preview file in ~/.cache/quickshell/clipboard/, which goes when the image
+// leaves the history.
 Singleton {
     id: root
 
@@ -21,11 +22,13 @@ Singleton {
     }
     function remove(entry) {
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist delete', "sh", entry.line]);
+        if (entry.isImage) Quickshell.execDetached(["rm", "-f", "--", entry.thumb]);
         entries = entries.filter(e => e !== entry);
     }
     function clear() {
         Quickshell.execDetached(["cliphist", "wipe"]);
         entries = [];
+        runThumbs();
     }
 
     Process {
@@ -62,17 +65,19 @@ Singleton {
                     if (out.length >= 200) break;
                 }
                 root.entries = out;
-                thumbs.running = false;
-                thumbs.running = out.some(e => e.isImage);
+                root.runThumbs();
             }
         }
     }
 
-    // Write the image previews that don't exist yet.
+    // Write the image previews that don't exist yet, and delete those of images that are
+    // no longer in the list. A preview gets its name when it is complete: a half one would stay.
+    function runThumbs() { thumbs.running = false; thumbs.running = true; }
     Process {
         id: thumbs
         command: ["sh", "-c",
-            'mkdir -p "$1" && cd "$1" || exit; shift; for l in "$@"; do id=${l%%\t*}; case "$l" in *"binary data"*png*) e=png;; *jpeg*|*jpg*) e=jpg;; *webp*) e=webp;; *bmp*) e=bmp;; *gif*) e=gif;; *) continue;; esac; f="$id.$e"; [ -s "$f" ] || printf "%s" "$l" | cliphist decode > "$f"; done',
+            'mkdir -p "$1" && cd "$1" || exit; shift; keep=" "; for l in "$@"; do id=${l%%\t*}; case "$l" in *"binary data"*png*) e=png;; *jpeg*|*jpg*) e=jpg;; *webp*) e=webp;; *bmp*) e=bmp;; *gif*) e=gif;; *) continue;; esac; f="$id.$e"; keep="$keep$f "; [ -s "$f" ] || { printf "%s" "$l" | cliphist decode > .new && mv .new "$f"; }; done; '
+            + 'for f in *.png *.jpg *.webp *.bmp *.gif; do case "$keep" in *" $f "*) ;; *) rm -f -- "$f";; esac; done',
             "sh", root.cacheDir].concat(root.entries.filter(e => e.isImage).map(e => e.line))
         onExited: root.thumbsVersion++
     }

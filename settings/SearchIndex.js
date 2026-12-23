@@ -95,6 +95,8 @@ var entries = [
     { page: "notifications", title: "Apps", words: "notifications per app block allow" },
 
     { page: "lock", title: "Preview", words: "lock screen" },
+    { page: "lock", title: "Lock before sleep", words: "lock suspend lid close automatic" },
+    { page: "lock", title: "Lock when idle", words: "lock timeout inactive minutes automatic" },
     { page: "lock", title: "Clock style", words: "lock large stacked analog minimal" },
     { page: "lock", title: "Clock position", words: "lock left center top bottom" },
     { page: "lock", title: "Time format", words: "lock clock 12 24 hour am pm" },

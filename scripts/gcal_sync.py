@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -21,6 +22,8 @@ REPO_DIR = Path(__file__).resolve().parent.parent
 CREDS_PATH = REPO_DIR / "secrets" / "credentials.json"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) / "quickshell"
 TOKEN_PATH = STATE_DIR / "gcal_token.json"
+CACHE_PATH = STATE_DIR / "gcal_cache.json"   # the events of the last full sync
+CACHE_MAX_AGE = 24 * 3600
 
 
 AUTH_TIMEOUT_SECONDS = 300
@@ -41,9 +44,20 @@ def run_login_flow():
             ) from exc
 
 
+def write_private(path, text):
+    """Replace a file in one go; only the user can read it, also while it is being written."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 def save_token(creds):
-    TOKEN_PATH.write_text(creds.to_json())
-    TOKEN_PATH.chmod(0o600)
+    write_private(TOKEN_PATH, creds.to_json())
 
 
 def get_service():
@@ -206,6 +220,78 @@ def serialize_event(ev: dict, master_rrules: dict | None = None, default_minutes
     }
 
 
+ITEM_FIELDS = "id,recurringEventId,recurrence,summary,description,location,start,end,colorId,reminders,htmlLink"
+
+
+def list_pages(service, **params):
+    """All pages of a list request: the items, and the last page (it has the sync token)."""
+    items = []
+    while True:
+        res = service.events().list(maxResults=2500, **params).execute()
+        items.extend(res.get("items", []))
+        if not res.get("nextPageToken"):
+            return items, res
+        params["pageToken"] = res["nextPageToken"]
+
+
+def fetch_all(service, calendar_id, time_min, time_max):
+    window = {"calendarId": calendar_id, "timeMin": time_min, "timeMax": time_max}
+    # No orderBy: Google gives no sync token for a sorted list.
+    items, last = list_pages(
+        service, singleEvents=True, **window,
+        fields=f"items({ITEM_FIELDS}),nextPageToken,nextSyncToken,defaultReminders",
+    )
+    items.sort(key=start_time)
+    # The repeat rules are only on the series themselves: one request for all of them.
+    series, _ = list_pages(service, singleEvents=False, **window, fields="items(id,recurrence),nextPageToken")
+    data = {
+        "window": [calendar_id, time_min, time_max],
+        "fetched": time.time(),
+        "syncToken": last.get("nextSyncToken", ""),
+        "items": items,
+        "rrules": {ev["id"]: extract_rrule(ev["recurrence"]) for ev in series if ev.get("recurrence")},
+        "defaultMinutes": sorted(
+            {int(r["minutes"]) for r in last.get("defaultReminders", []) if r.get("method") == "popup"}
+        ),
+    }
+    write_private(CACHE_PATH, json.dumps(data))
+    return data
+
+
+def unchanged_since_last_sync(service, calendar_id, time_min, time_max):
+    """The events of the last full sync, or None when they have to be loaded again."""
+    try:
+        data = json.loads(CACHE_PATH.read_text())
+        usable = (
+            data["window"] == [calendar_id, time_min, time_max]
+            and data["syncToken"]
+            and 0 <= time.time() - data["fetched"] < CACHE_MAX_AGE
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not usable:
+        return None
+    try:
+        changes, _ = list_pages(
+            service, calendarId=calendar_id, singleEvents=True, syncToken=data["syncToken"],
+            fields="items(id),nextPageToken,nextSyncToken",
+        )
+    except Exception as exc:
+        if getattr(exc, "status_code", None) == 410:   # the token is too old
+            return None
+        raise
+    return None if changes else data
+
+
+def start_time(ev):
+    start = ev.get("start", {})
+    try:
+        value = datetime.fromisoformat(start.get("dateTime") or start.get("date"))
+    except (TypeError, ValueError):
+        return 0
+    return (value if value.tzinfo else value.replace(tzinfo=local_tz())).timestamp()
+
+
 def cmd_list(service, args):
     now = datetime.now(local_tz())
     time_min = (
@@ -219,41 +305,10 @@ def cmd_list(service, args):
         else (now + timedelta(days=args.days_forward)).isoformat()
     )
 
-    raw_items = []
-    default_minutes = []
-    page_token = None
-    while True:
-        res = (
-            service.events()
-            .list(
-                calendarId=args.calendar_id,
-                timeMin=time_min,
-                timeMax=time_max,
-                singleEvents=True,
-                orderBy="startTime",
-                maxResults=250,
-                pageToken=page_token,
-            )
-            .execute()
-        )
-        raw_items.extend(res.get("items", []))
-        default_minutes = sorted(
-            {int(r["minutes"]) for r in res.get("defaultReminders", []) if r.get("method") == "popup"}
-        ) or default_minutes
-        page_token = res.get("nextPageToken")
-        if not page_token:
-            break
-
-    master_rrules = {}
-    unique_master_ids = {item.get("recurringEventId") for item in raw_items if item.get("recurringEventId")}
-    for master_id in unique_master_ids:
-        try:
-            master_ev = service.events().get(calendarId=args.calendar_id, eventId=master_id).execute()
-            master_rrules[master_id] = extract_rrule(master_ev.get("recurrence"))
-        except Exception:
-            master_rrules[master_id] = ""
-
-    events = [serialize_event(item, master_rrules, default_minutes) for item in raw_items]
+    data = unchanged_since_last_sync(service, args.calendar_id, time_min, time_max)
+    if data is None:
+        data = fetch_all(service, args.calendar_id, time_min, time_max)
+    events = [serialize_event(item, data["rrules"], data["defaultMinutes"]) for item in data["items"]]
     print(json.dumps({"ok": True, "events": events}))
 
 

@@ -21,8 +21,10 @@ Page {
     }
     Connections { target: Popups; function onSettingsFocusChanged() { page.pickTab() } }
 
-    Component.onCompleted: { pickTab(); Wifi.scan(true); }
-    Timer { interval: 10000; running: page.visible; repeat: true; onTriggered: Wifi.scan(false) }
+    Component.onCompleted: { pickTab(); Wifi.viewers++; }
+    Component.onDestruction: Wifi.viewers--
+    Connections { target: Wifi; function onPasswordNeeded(ssid) { page.passwordFor = ssid } }
+    Timer { interval: 5000; running: page.visible && page.tab === "wifi"; repeat: true; triggeredOnStart: true; onTriggered: Network.refresh() }
 
     SegmentedControl {
         Layout.preferredWidth: 260
@@ -47,27 +49,27 @@ Page {
             SettingsItem {
                 title: "Enabled"
                 description: "Turn the wireless radio on or off."
-                ToggleSwitch { checked: SystemState.isWifiOn; onToggled: SystemState.toggleWifi() }
+                ToggleSwitch { checked: Wifi.enabled; onToggled: Wifi.toggle() }
             }
 
             SettingsItem {
-                visible: SystemState.isWifiOn
+                visible: Wifi.enabled
                 title: "Available networks"
-                description: Wifi.scanning ? "Scanning..." : Wifi.networks.length + " networks found"
-                Pill { icon: ""; text: "Scan"; onClicked: Wifi.scan(true) }
+                description: Wifi.found.length === 0 ? "Searching..." : Wifi.found.length + " found. The search goes on while this page is open."
             }
 
             Text {
                 visible: Wifi.error !== ""
                 Layout.fillWidth: true
                 text: Wifi.error
+                textFormat: Text.PlainText
                 color: Theme.danger
                 wrapMode: Text.Wrap
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
             }
 
             ColumnLayout {
-                visible: SystemState.isWifiOn
+                visible: Wifi.enabled
                 Layout.fillWidth: true
                 spacing: 6
 
@@ -78,12 +80,12 @@ Page {
                         id: row
                         required property var modelData
                         readonly property var net: modelData
-                        readonly property bool asking: page.passwordFor === net.ssid
+                        readonly property bool asking: page.passwordFor === net.name
 
                         Layout.fillWidth: true
                         implicitHeight: col.implicitHeight + 16
                         radius: Style.r(12)
-                        color: net.active ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.15)
+                        color: net.connected ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.15)
                              : rowArea.containsMouse ? Theme.surface : "transparent"
 
                         MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true }
@@ -97,8 +99,8 @@ Page {
                                 Layout.fillWidth: true
                                 spacing: 10
                                 Text {
-                                    text: SystemState.getWifiIcon(row.net.signal)
-                                    color: row.net.active ? Theme.primary : Theme.onSurfaceColor
+                                    text: SystemState.getWifiIcon(Wifi.percent(row.net))
+                                    color: row.net.connected ? Theme.primary : Theme.onSurfaceColor
                                     font.family: Fonts.iconFamily; font.pointSize: 14 * Fonts.scale
                                 }
                                 ColumnLayout {
@@ -106,35 +108,36 @@ Page {
                                     spacing: 1
                                     Text {
                                         Layout.fillWidth: true
-                                        text: row.net.ssid
+                                        text: row.net.name
+                                        textFormat: Text.PlainText
                                         elide: Text.ElideRight
                                         color: Theme.onSurfaceColor
-                                        font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: (row.net.active) ? Fonts.boldWeight : Fonts.weight
+                                        font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: (row.net.connected) ? Fonts.boldWeight : Fonts.weight
                                     }
                                     Text {
-                                        text: (row.net.active ? "Connected" : row.net.saved ? "Saved" : row.net.secure ? "Secured" : "Open")
-                                            + " · " + row.net.signal + "%"
+                                        text: (row.net.connected ? "Connected" : row.net.known ? "Saved" : Wifi.isOpen(row.net) ? "Open" : "Secured")
+                                            + " · " + Wifi.percent(row.net) + "%"
                                         color: Theme.onSurfaceVariantColor
                                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
                                     }
                                 }
                                 Text {
-                                    visible: row.net.secure
+                                    visible: !Wifi.isOpen(row.net)
                                     text: ""
                                     color: Theme.onSurfaceVariantColor
                                     font.family: Fonts.iconFamily; font.pointSize: 10 * Fonts.scale
                                 }
                                 Pill {
-                                    visible: row.net.saved && !row.net.active
+                                    visible: row.net.known && !row.net.connected
                                     text: "Forget"
                                     onClicked: Wifi.forget(row.net)
                                 }
                                 Pill {
-                                    text: Wifi.busySsid === row.net.ssid ? "Connecting..." : row.net.active ? "Disconnect" : "Connect"
+                                    text: Wifi.busySsid === row.net.name ? "Connecting..." : row.net.connected ? "Disconnect" : "Connect"
                                     onClicked: {
                                         if (Wifi.busySsid !== "") return;
-                                        if (row.net.active) Wifi.disconnect(row.net);
-                                        else if (row.net.secure && !row.net.saved) { page.passwordFor = row.net.ssid; pw.text = ""; pw.focusInput(); }
+                                        if (row.net.connected) Wifi.disconnect(row.net);
+                                        else if (!row.net.known && Wifi.takesPassword(row.net)) { page.passwordFor = row.net.name; pw.text = ""; pw.focusInput(); }
                                         else Wifi.connect(row.net, "");
                                     }
                                 }
@@ -147,7 +150,7 @@ Page {
                                 TextField {
                                     id: pw
                                     Layout.fillWidth: true
-                                    placeholder: "Password for " + row.net.ssid
+                                    placeholder: "Password for " + row.net.name
                                     echoMode: TextInput.Password
                                     onAccepted: if (text !== "") { Wifi.connect(row.net, text); page.passwordFor = ""; }
                                 }
@@ -169,6 +172,7 @@ Page {
             Text {
                 Layout.fillWidth: true
                 text: Network.wifiText + (Network.ethText !== "" ? "\n\n" + Network.ethText : "")
+                textFormat: Text.PlainText
                 color: Theme.onSurfaceVariantColor
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 lineHeight: 1.2

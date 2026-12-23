@@ -38,6 +38,7 @@ Page {
             Layout.preferredWidth: 42
             horizontalAlignment: Text.AlignRight
             text: Math.round(slider.value) + "%"
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
         }
@@ -107,6 +108,7 @@ Page {
                 Text {
                     Layout.fillWidth: true
                     text: stream.modelData.app + (stream.modelData.title ? " · " + stream.modelData.title : "")
+                    textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale

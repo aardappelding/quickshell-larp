@@ -16,6 +16,16 @@ Page {
     // Stop scanning when leaving the page.
     onVisibleChanged: if (!visible && adapter && adapter.discovering) adapter.discovering = false
 
+    // A device may connect by itself once it is trusted, so only after pairing worked.
+    property var pairingDevice: null
+    Connections {
+        target: page.pairingDevice
+        function onPairedChanged() {
+            if (page.pairingDevice.paired) page.pairingDevice.trusted = true;
+            page.pairingDevice = null;
+        }
+    }
+
     function deviceIcon(icon) {
         if (/headset|headphone/.test(icon)) return "";
         if (/audio|speaker/.test(icon)) return "󰓃";
@@ -92,6 +102,7 @@ Page {
                     Text {
                         Layout.fillWidth: true
                         text: row.dev.name || row.dev.address
+                        textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.onSurfaceColor
                         font.family: Fonts.family; font.pointSize: 10.5 * Fonts.scale; font.weight: (row.dev.connected) ? Fonts.boldWeight : Fonts.weight
@@ -113,7 +124,7 @@ Page {
                     onClicked: {
                         if (row.dev.connected) row.dev.disconnect();
                         else if (row.dev.paired) row.dev.connect();
-                        else { row.dev.trusted = true; row.dev.pair(); }
+                        else { page.pairingDevice = row.dev; row.dev.pair(); }
                     }
                 }
             }

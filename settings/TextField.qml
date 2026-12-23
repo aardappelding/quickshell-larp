@@ -38,6 +38,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
             visible: !input.text
             text: root.placeholder
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor; opacity: 0.6
             font: input.font
         }

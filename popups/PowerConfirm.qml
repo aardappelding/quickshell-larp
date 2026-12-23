@@ -108,6 +108,7 @@ PanelWindow {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.title
+                textFormat: Text.PlainText
                 color: Theme.onSurfaceColor
                 font.family: Fonts.family; font.pointSize: 16 * Fonts.scale; font.weight: Fonts.boldWeight
             }
@@ -115,6 +116,7 @@ PanelWindow {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.info.body
+                textFormat: Text.PlainText
                 color: Theme.onSurfaceVariantColor
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
             }
@@ -148,6 +150,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: btn.modelData.label
+                            textFormat: Text.PlainText
                             color: btn.active ? btn.modelData.onFill : Theme.onSurfaceColor
                             font.family: Fonts.family; font.pointSize: 11 * Fonts.scale; font.weight: (btn.active) ? Fonts.boldWeight : Fonts.weight
                         }

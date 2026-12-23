@@ -25,11 +25,12 @@ Singleton {
 
     function setDefaultSink(name) { pactl(["set-default-sink", name]) }
     function setDefaultSource(name) { pactl(["set-default-source", name]) }
-    function setSinkVolume(name, v) { pactl(["set-sink-volume", name, Math.round(v) + "%"]) }
-    function setSourceVolume(name, v) { pactl(["set-source-volume", name, Math.round(v) + "%"]) }
+    Latest { id: volumeSetter }
+    function setSinkVolume(name, v) { volumeSetter.send(["pactl", "set-sink-volume", name, Math.round(v) + "%"]) }
+    function setSourceVolume(name, v) { volumeSetter.send(["pactl", "set-source-volume", name, Math.round(v) + "%"]) }
     function toggleSinkMute(name) { pactl(["set-sink-mute", name, "toggle"]) }
     function toggleSourceMute(name) { pactl(["set-source-mute", name, "toggle"]) }
-    function setStreamVolume(index, v) { pactl(["set-sink-input-volume", String(index), Math.round(v) + "%"]) }
+    function setStreamVolume(index, v) { volumeSetter.send(["pactl", "set-sink-input-volume", String(index), Math.round(v) + "%"]) }
     function toggleStreamMute(index) { pactl(["set-sink-input-mute", String(index), "toggle"]) }
 
     Process {

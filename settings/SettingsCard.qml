@@ -21,6 +21,7 @@ Rectangle {
         Text {
             visible: root.title !== ""
             text: root.title
+            textFormat: Text.PlainText
             color: Theme.onSurfaceColor
             font.family: Fonts.family; font.pointSize: 13 * Fonts.scale; font.weight: Fonts.boldWeight
         }

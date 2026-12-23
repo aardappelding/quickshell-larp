@@ -74,11 +74,13 @@ Flickable {
             Layout.bottomMargin: 6
             Text {
                 text: root.title
+                textFormat: Text.PlainText
                 color: Theme.onSurfaceColor
                 font.family: Fonts.family; font.pointSize: 17 * Fonts.scale; font.weight: Fonts.boldWeight
             }
             Text {
                 text: root.subtitle
+                textFormat: Text.PlainText
                 color: Theme.onSurfaceVariantColor
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10 * Fonts.scale
             }

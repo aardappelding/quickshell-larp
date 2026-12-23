@@ -18,20 +18,16 @@ BarPopup {
 
     // "wifi", "bluetooth" or "" (no list open)
     property string expanded: ""
-    function toggleList(name) {
-        expanded = expanded === name ? "" : name;
-        // Show the networks NetworkManager already knows, then look for new ones.
-        if (expanded === "wifi") { Wifi.scan(false); rescan.restart(); }
-    }
+    function toggleList(name) { expanded = expanded === name ? "" : name; }
+    readonly property bool wifiList: expanded === "wifi"
+    onWifiListChanged: Wifi.viewers += wifiList ? 1 : -1
+    Component.onDestruction: if (wifiList) Wifi.viewers--
     onShownChanged: if (shown) Power.refresh(); else expanded = ""
 
     readonly property var btAdapter: Bluetooth.defaultAdapter
     // Paired devices only; new ones are paired from Settings.
     readonly property var btDevices: btAdapter ? btAdapter.devices.values.filter(d => d.paired)
         .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name)) : []
-
-    Timer { id: rescan; interval: 400; onTriggered: Wifi.scan(true) }
-    Timer { interval: 10000; running: popup.expanded === "wifi"; repeat: true; onTriggered: Wifi.scan(false) }
 
     ColumnLayout {
         id: content
@@ -69,7 +65,7 @@ BarPopup {
                 Text {
                     Layout.fillWidth: true
                     text: popup.expanded === "wifi"
-                        ? (Wifi.scanning ? "Scanning..." : "Wi-Fi networks")
+                        ? "Wi-Fi networks"
                         : "Bluetooth devices"
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.pointSize: 9.5 * Fonts.scale; font.weight: Fonts.boldWeight
@@ -101,9 +97,10 @@ BarPopup {
                         width: parent.width; leftPadding: 6; topPadding: 4; bottomPadding: 8
                         visible: text !== ""
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                         text: popup.expanded === "wifi"
-                            ? (!SystemState.isWifiOn ? "Wi-Fi is off." : Wifi.error !== "" ? Wifi.error
-                               : Wifi.networks.length === 0 ? (Wifi.scanning ? "Looking for networks..." : "No networks found.") : "")
+                            ? (!Wifi.enabled ? "Wi-Fi is off." : Wifi.error !== "" ? Wifi.error
+                               : Wifi.found.length === 0 ? "Looking for networks..." : "")
                             : (!popup.btAdapter || !popup.btAdapter.enabled ? "Bluetooth is off."
                                : popup.btDevices.length === 0 ? "No paired devices. Pair one in Settings." : "")
                         color: Wifi.error !== "" && popup.expanded === "wifi" ? Theme.danger : Theme.onSurfaceVariantColor
@@ -112,20 +109,20 @@ BarPopup {
 
                     // Wi-Fi rows
                     Repeater {
-                        model: popup.expanded === "wifi" && SystemState.isWifiOn ? Wifi.networks : []
+                        model: popup.wifiList && Wifi.enabled ? Wifi.networks : []
                         ListRow {
                             required property var modelData
-                            icon: SystemState.getWifiIcon(modelData.signal)
-                            title: modelData.ssid
-                            subtitle: Wifi.busySsid === modelData.ssid ? "Connecting..."
-                                : modelData.active ? "Connected"
-                                : modelData.saved ? "Saved" : modelData.secure ? "Secured" : "Open"
-                            highlighted: modelData.active
-                            trailing: modelData.secure ? "" : ""
+                            icon: SystemState.getWifiIcon(Wifi.percent(modelData))
+                            title: modelData.name
+                            subtitle: Wifi.busySsid === modelData.name ? "Connecting..."
+                                : modelData.connected ? "Connected"
+                                : modelData.known ? "Saved" : Wifi.isOpen(modelData) ? "Open" : "Secured"
+                            highlighted: modelData.connected
+                            trailing: !Wifi.isOpen(modelData) ? "" : ""
                             onClicked: {
-                                if (modelData.active || Wifi.busySsid !== "") return;
+                                if (modelData.connected || Wifi.busySsid !== "") return;
                                 // A new secured network needs a password: do that in Settings.
-                                if (modelData.secure && !modelData.saved) Popups.openSettings("network");
+                                if (!modelData.known && Wifi.takesPassword(modelData)) Popups.openSettings("network");
                                 else Wifi.connect(modelData, "");
                             }
                         }
@@ -188,6 +185,7 @@ BarPopup {
                 visible: Power.error !== ""
                 Layout.fillWidth: true
                 text: Power.error
+                textFormat: Text.PlainText
                 color: Theme.danger
                 wrapMode: Text.Wrap
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale

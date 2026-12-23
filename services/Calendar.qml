@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "CalendarLogic.js" as Logic
 
 Singleton {
     id: root
@@ -10,8 +11,14 @@ Singleton {
     readonly property string pythonBin: Quickshell.shellPath(".venv/bin/python")
     readonly property string scriptPath: Quickshell.shellPath("scripts/gcal_sync.py")
     property var events: []
-    property bool loading: false
+    readonly property bool loading: listProc.running || mutateProc.running
     property string lastError: ""
+
+    // Saving or deleting an event. The editor stays open until saved().
+    readonly property bool saving: mutateProc.running
+    property string saveError: ""
+    signal saved()
+    signal saveFailed()
 
     // Track loaded date bounds so browsing far past/future months auto-fetches
     property string rangeStartIso: ""
@@ -45,14 +52,15 @@ Singleton {
         };
     }
 
+    property bool refreshAgain: false
     function refresh(): void {
-        if (listProc.running) return;
+        // The running sync may have missed what this one is for: go again after it.
+        if (listProc.running) { root.refreshAgain = true; return; }
         if (root.rangeStartIso === "" || root.rangeEndIso === "") {
             const win = root.defaultWindow();
             root.rangeStartIso = win.start;
             root.rangeEndIso = win.end;
         }
-        root.loading = true;
         listProc.command = [
             root.pythonBin, root.scriptPath, "list",
             "--time-min", root.rangeStartIso,
@@ -84,73 +92,54 @@ Singleton {
         }
     }
 
+    readonly property var byDay: Logic.dayMap(events)
     function eventsForDate(dateObj): var {
-        const target = Qt.formatDate(dateObj, "yyyy-MM-dd");
-        return root.events.filter(ev => {
-            const startDay = ev.start.slice(0, 10);
-            const endDay = ev.end.slice(0, 10);
-            return ev.allDay
-                ? (target >= startDay && target < endDay)
-                : (target >= startDay && target <= endDay);
-        });
+        return root.byDay[Qt.formatDate(dateObj, "yyyy-MM-dd")] || [];
     }
 
-    function createEvent(summary, startIso, endIso, description, location, allDay, recurrence, reminder, colorId): void {
-        const args = [
-            root.pythonBin, root.scriptPath, "create",
-            "--summary", summary,
-            "--start", startIso,
-            "--end", endIso,
-            "--description", description || "",
-            "--location", location || "",
-            "--recurrence", recurrence || "",
-            "--reminder", reminder || "default",
-            "--color-id", colorId || ""
-        ];
-        if (allDay) args.push("--all-day");
-        runMutation(args);
-    }
-
-    function updateEvent(eventId, summary, startIso, endIso, description, location, allDay, recurrence, reminder, colorId, updateSeries): void {
-        const args = [
-            root.pythonBin, root.scriptPath, "update",
-            "--id", eventId,
-            "--summary", summary,
-            "--start", startIso,
-            "--end", endIso,
-            "--description", description || "",
-            "--location", location || "",
-            "--recurrence", recurrence || "",
-            "--reminder", reminder || "default",
-            "--color-id", colorId || ""
-        ];
-        if (allDay) args.push("--all-day");
-        if (updateSeries) args.push("--update-series");
-        runMutation(args);
-    }
-
+    // ev: { id (not for a new one), summary, start, end, description, location, allDay, recurrence,
+    //       reminder, colorId, updateSeries }. Anything left out of an update is not changed.
+    function createEvent(ev): void { runMutation(Logic.eventArgs("create", ev)) }
+    function updateEvent(ev): void { runMutation(Logic.eventArgs("update", ev)) }
     function deleteEvent(eventId, deleteSeries): void {
-        const args = [root.pythonBin, root.scriptPath, "delete", "--id", eventId];
-        if (deleteSeries) args.push("--delete-series");
-        runMutation(args);
+        runMutation(["delete", "--id=" + eventId].concat(deleteSeries ? ["--delete-series"] : []));
     }
 
     function runMutation(args): void {
         if (mutateProc.running) return;
-        root.loading = true;
-        mutateProc.command = args;
+        root.saveError = "";
+        mutateProc.output = "";
+        mutateProc.command = [root.pythonBin, root.scriptPath].concat(args);
         mutateProc.running = true;
     }
+    function mutationDone(): void {
+        let data = null;
+        try { data = JSON.parse(mutateProc.output); } catch (e) {}
+        if (data && data.ok) {
+            root.lastError = "";
+            root.saved();
+            root.refresh();
+            return;
+        }
+        root.saveError = data ? data.error || "Update failed"
+            : mutateErr.text.trim().split("\n").pop() || "Google Calendar is not set up, see the README.";
+        root.lastError = root.saveError;
+        root.saveFailed();
+    }
 
+    // running also turns off when the program could not be started at all.
     Process {
         id: listProc
+        property string shown: ""
+        onRunningChanged: if (!running && root.refreshAgain) { root.refreshAgain = false; Qt.callLater(root.refresh); }
         stdout: StdioCollector {
             onStreamFinished: {
-                root.loading = false;
                 try {
                     const data = JSON.parse(this.text);
                     if (data.ok) {
-                        root.events = data.events;
+                        // Mostly nothing changed: leave the list alone then.
+                        if (this.text !== listProc.shown) root.events = data.events || [];
+                        listProc.shown = this.text;
                         root.lastError = "";
                     } else {
                         root.lastError = data.error || "Sync failed";
@@ -164,23 +153,10 @@ Singleton {
 
     Process {
         id: mutateProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const data = JSON.parse(this.text);
-                    if (data.ok) {
-                        root.lastError = "";
-                        root.refresh();
-                    } else {
-                        root.loading = false;
-                        root.lastError = data.error || "Update failed";
-                    }
-                } catch (e) {
-                    root.loading = false;
-                    root.lastError = "Invalid response from gcal_sync.py";
-                }
-            }
-        }
+        property string output: ""
+        onRunningChanged: if (!running) Qt.callLater(root.mutationDone)
+        stdout: StdioCollector { onStreamFinished: mutateProc.output = this.text }
+        stderr: StdioCollector { id: mutateErr }
     }
 
     // ---- Reminder notifications ----
@@ -222,12 +198,14 @@ Singleton {
         const now = new Date();
         const sent = Object.assign({}, reminderStore.sent || {});
         let changed = false;
+        // Events that started more than two days ago are done.
+        const cutoff = now.getTime() - 2 * 86400000;
 
         for (const ev of root.events) {
             const mins = ev.reminders || [];
             if (mins.length === 0) continue;
             const start = root.eventStart(ev);
-            if (isNaN(start)) continue;
+            if (isNaN(start) || start.getTime() < cutoff) continue;
             for (const m of mins) {
                 const due = start.getTime() - m * 60000;
                 const key = ev.id + "|" + m;
@@ -235,13 +213,12 @@ Singleton {
                 sent[key] = start.getTime();
                 changed = true;
                 if (now.getTime() - due > root.lateLimitMs) continue;
-                Quickshell.execDetached(["notify-send", "-a", "Calendar", "-i", "x-office-calendar",
+                Quickshell.execDetached(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", "--",
                                          ev.summary || "(No title)", root.reminderText(ev, start, now)]);
             }
         }
 
-        // Forget reminders for events that started more than two days ago.
-        const cutoff = now.getTime() - 2 * 86400000;
+        // Forget the reminders of those.
         for (const k of Object.keys(sent)) if (sent[k] < cutoff) { delete sent[k]; changed = true; }
         if (changed) reminderStore.sent = sent;
     }

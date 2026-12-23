@@ -285,6 +285,7 @@ PanelWindow {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: tabBtn.modelData.label
+                                textFormat: Text.PlainText
                                 color: tabBtn.current ? Theme.onPrimaryColor : Theme.onSurfaceColor
                                 font.family: Fonts.family; font.weight: tabBtn.current ? Fonts.boldWeight : Fonts.weight; font.pointSize: 10 * Fonts.scale
                             }
@@ -640,6 +641,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
                     text: item ? item.name || "" : ""
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }

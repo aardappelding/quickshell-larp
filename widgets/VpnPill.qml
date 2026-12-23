@@ -7,5 +7,6 @@ Pill {
     visible: Network.vpns.length > 0
     icon: "\u{f099d}"
     tooltipText: Network.vpnText
+    onHoveredChanged: if (hovered) Network.refresh()
     onClicked: Popups.openSettings("vpn")
 }

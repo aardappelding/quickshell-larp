@@ -58,5 +58,6 @@ Singleton {
         }
     }
 
-    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // Only shown in quick settings.
+    Timer { interval: 5000; running: Popups.current === "quicksettings"; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 }

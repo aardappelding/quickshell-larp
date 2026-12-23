@@ -94,6 +94,7 @@ Page {
         Text {
             Layout.fillWidth: true
             text: page.notice
+            textFormat: Text.PlainText
             color: Theme.onSurfaceColor
             wrapMode: Text.Wrap
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale

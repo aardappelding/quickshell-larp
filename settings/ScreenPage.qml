@@ -114,6 +114,7 @@ Page {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: mon.out ? (mon.out.builtin ? "Built-in" : mon.out.label) : ""
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: Theme.onSurfaceVariantColor
                             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale
@@ -122,6 +123,7 @@ Page {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: mon.out ? mon.out.name : ""
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: Theme.onSurfaceVariantColor
                             opacity: 0.7

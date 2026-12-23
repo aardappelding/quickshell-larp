@@ -70,6 +70,26 @@ Page {
     }
 
     SettingsCard {
+        title: "Automatic lock"
+
+        SettingsItem {
+            title: "Lock before sleep"
+            description: "Also when you close the lid."
+            ToggleSwitch { checked: Settings.lockOnSleep; onToggled: Settings.lockOnSleep = !Settings.lockOnSleep }
+        }
+        SettingsItem {
+            title: "Lock when idle"
+            description: "After this long without mouse or keyboard, but not during a video."
+            Dropdown {
+                model: [{ key: "0", label: "Never" }, { key: "5", label: "5 minutes" }, { key: "10", label: "10 minutes" },
+                        { key: "15", label: "15 minutes" }, { key: "30", label: "30 minutes" }]
+                currentKey: String(Settings.lockIdleMinutes)
+                onSelected: key => Settings.lockIdleMinutes = parseInt(key)
+            }
+        }
+    }
+
+    SettingsCard {
         title: "Clock"
 
         SettingsItem {

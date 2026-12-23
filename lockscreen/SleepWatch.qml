@@ -8,11 +8,13 @@ import Quickshell.Io
 // While `inhibit` is on it holds a "delay" sleep lock, so the owner gets a
 // moment in aboutToSleep() to stop the fingerprint scan before the computer
 // sleeps: a scan left running across a suspend jams the reader until its
-// timeout. If the signal can't be read, a jump in the clock still reports
-// the wake-up.
+// timeout. `hold` keeps the computer awake a little longer, until the lock screen
+// is up (logind waits 5 seconds at most). If the signal can't be read, a jump in
+// the clock still reports the wake-up.
 Scope {
     id: root
     property bool inhibit: false
+    property bool hold: false
     property string name: "Quickshell"
     property bool sleeping: false
     signal aboutToSleep()
@@ -51,15 +53,16 @@ Scope {
     Timer { id: restartMonitor; interval: 3000; onTriggered: monitor.running = true }
 
     // The delay lock: held while inhibit is on, let go shortly after
-    // aboutToSleep() so the computer can go to sleep.
+    // aboutToSleep() so the computer can go to sleep. cat ends by itself when the
+    // shell is gone, as its input closes.
     property bool released: false
-    Timer { id: release; interval: 400; onTriggered: root.released = true }
-    onSleepingChanged: if (!sleeping) released = false
+    Timer { id: release; interval: 400; repeat: true; onTriggered: if (!root.hold) { root.released = true; stop(); } }
+    onSleepingChanged: if (!sleeping) { released = false; release.stop(); }
     Process {
         running: root.inhibit && !root.released
+        stdinEnabled: true
         command: ["elogind-inhibit", "--what=sleep", "--mode=delay", "--who=" + root.name,
-                  "--why=Stop the fingerprint scan before sleeping",
-                  "sh", "-c", "while kill -0 \"$PPID\" 2>/dev/null; do sleep 5; done"]
+                  "--why=Lock the screen and stop the fingerprint scan before sleeping", "cat"]
     }
 
     // Fallback: timers stand still during a suspend, so a big jump in the

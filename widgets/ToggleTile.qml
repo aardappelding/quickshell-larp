@@ -40,6 +40,7 @@ Rectangle {
             Text {
                 width: parent.width
                 text: root.label
+                textFormat: Text.PlainText
                 color: root.fg
                 font.family: Fonts.family; font.pointSize: 10 * Fonts.scale; font.weight: Fonts.boldWeight
                 elide: Text.ElideRight
@@ -48,6 +49,7 @@ Rectangle {
                 width: parent.width
                 visible: root.sublabel !== ""
                 text: root.sublabel
+                textFormat: Text.PlainText
                 color: root.fg
                 opacity: 0.8
                 font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8 * Fonts.scale

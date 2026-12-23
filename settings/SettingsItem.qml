@@ -18,6 +18,7 @@ RowLayout {
         Text {
             Layout.fillWidth: true
             text: root.title
+            textFormat: Text.PlainText
             color: Theme.onSurfaceColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 10.5 * Fonts.scale
             elide: Text.ElideRight
@@ -26,6 +27,7 @@ RowLayout {
             Layout.fillWidth: true
             visible: root.description !== ""
             text: root.description
+            textFormat: Text.PlainText
             color: Theme.onSurfaceVariantColor
             font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 8.5 * Fonts.scale
             wrapMode: Text.Wrap

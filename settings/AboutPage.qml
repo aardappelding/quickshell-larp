@@ -81,6 +81,7 @@ Page {
                     }
                     Text {
                         text: page.repoLabel
+                        textFormat: Text.PlainText
                         color: Theme.primary
                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9 * Fonts.scale
                         font.underline: linkArea.containsMouse
@@ -136,12 +137,14 @@ Page {
                     Text {
                         Layout.preferredWidth: 110
                         text: modelData.label
+                        textFormat: Text.PlainText
                         color: Theme.onSurfaceVariantColor
                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                     }
                     Text {
                         Layout.fillWidth: true
                         text: modelData.value || "…"
+                        textFormat: Text.PlainText
                         color: Theme.onSurfaceColor
                         font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                         elide: Text.ElideRight
@@ -169,12 +172,14 @@ Page {
                 Text {
                     Layout.preferredWidth: 142
                     text: modelData.label
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceVariantColor
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }
                 Text {
                     Layout.fillWidth: true
                     text: modelData.value || "…"
+                    textFormat: Text.PlainText
                     color: Theme.onSurfaceColor
                     font.family: Fonts.family; font.weight: Fonts.weight; font.pointSize: 9.5 * Fonts.scale
                 }

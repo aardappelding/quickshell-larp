@@ -2,12 +2,18 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Bluetooth
 import qs.config
 
+// What the bar shows. Everything that changes all the time is read from /proc and /sys
+// by the shell itself: starting programs for it every few seconds costs far more.
 Singleton {
     id: root
 
-    property string timeStr: "..."
+    // By the second, so it is right at once after a suspend.
+    SystemClock { id: clock; precision: SystemClock.Seconds }
+    readonly property string timeStr: Qt.locale().toString(clock.date,
+        (Settings.showDate ? "MMM dd  " : "") + (Settings.use24h ? "HH:mm" : "hh:mm AP"))
     property string cpuStr: "0"
     property string tempStr: "0"
     property string memStr: "0"
@@ -15,20 +21,13 @@ Singleton {
     property string batState: ""
     property int volVal: 0
     property bool isMuted: false
-    property bool isWifiOn: false
-    property bool isBtOn: false
     property int briVal: 50
 
-    function parseOut(out) {
-        if (out === null || out === undefined) return "";
-        return out.toString().trim();
-    }
-    function run(procs) { for (const p of procs) if (!p.running) p.running = true; }
-
-    function toggleWifi() { wifiToggle.running = true }
-    function toggleBluetooth() { btToggle.running = true }
-    function setVolume(v) { Quickshell.execDetached(["pactl", "set-sink-volume", "@DEFAULT_SINK@", Math.round(v) + "%"]) }
-    function setBrightness(v) { Quickshell.execDetached(["brightnessctl", "set", Math.max(1, Math.round(v)) + "%"]) }
+    function toggleBluetooth() { const a = Bluetooth.defaultAdapter; if (a) a.enabled = !a.enabled; }
+    Latest { id: volumeSetter }
+    Latest { id: brightnessSetter }
+    function setVolume(v) { volumeSetter.send(["pactl", "set-sink-volume", "@DEFAULT_SINK@", Math.round(v) + "%"]) }
+    function setBrightness(v) { brightnessSetter.send(["brightnessctl", "set", Math.max(1, Math.round(v)) + "%"]) }
 
     // --- Dynamic Icon Logic ---
     function getVolIcon(vol, isMuted) {
@@ -60,72 +59,98 @@ Singleton {
         return c ? "󰢜" : "󰂎";
     }
 
-    // --- Actions ---
-    Process { id: wifiToggle; command: ["sh", "-c", "LC_ALL=C nmcli radio wifi | grep -q 'enabled' && nmcli radio wifi off || nmcli radio wifi on"]; onExited: root.run([wifiRadioProc]) }
-    Process { id: btToggle; command: ["sh", "-c", "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on"]; onExited: root.run([btProc]) }
-
-    // --- Data polling ---
-    Process {
-        id: timeProc
-        command: ["date", "+" + (Settings.showDate ? "%b %d  " : "") + (Settings.use24h ? "%H:%M" : "%I:%M %p")]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.timeStr = t; } }
-        onCommandChanged: Qt.callLater(() => root.run([timeProc]))
+    // --- Processor, temperature, memory, battery, brightness ---
+    // A file that is read again and again.
+    component Meter: FileView {
+        printErrors: false
+        signal read(string value)
+        onLoaded: read(text().trim())
     }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([timeProc]) }
-
+    // Where this computer keeps them; asked once.
+    property var paths: ({})
     Process {
-        id: cpuProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; vmstat 1 2 | tail -1 | awk '{print 100 - $15}'"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.cpuStr = t; } }
-    }
-    Process {
-        id: tempProc; command: ["sh", "-c", "awk '{printf \"%.0f\\n\", $1/1000}' $(grep -l \"x86_pkg_temp\" /sys/class/thermal/thermal_zone*/type | sed 's/type/temp/') /dev/null"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.tempStr = t; } }
-    }
-    Process {
-        id: memProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; free | awk '/^Mem/ {printf(\"%.0f\", $3/$2 * 100)}'"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.memStr = t; } }
-    }
-    Process {
-        id: batProc; command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/capacity | head -n1"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) { let v = parseInt(t); if (!isNaN(v)) root.batVal = v; } } }
-    }
-    Process {
-        id: batStateProc; command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/status | head -n1"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.batState = t; } }
-    }
-    Process {
-        id: volProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; pactl get-sink-volume @DEFAULT_SINK@ | grep -Eo '[0-9]+%' | head -n1 | tr -d '%'"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) { let v = parseInt(t); if (!isNaN(v)) root.volVal = v; } } }
-    }
-    Process {
-        id: muteProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; pactl get-sink-mute @DEFAULT_SINK@ | grep -q 'yes' && echo yes || echo no"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.isMuted = (t === "yes"); } }
-    }
-    Process {
-        id: wifiRadioProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; nmcli radio wifi | tr -d '\n'"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.isWifiOn = (t === "enabled"); } }
-    }
-    Process {
-        id: btProc; command: ["sh", "-c", "LC_ALL=C; export LC_ALL; bluetoothctl show | grep -q 'Powered: yes' && echo yes || echo no"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) root.isBtOn = (t === "yes"); } }
-    }
-    Process {
-        id: briProc; command: ["sh", "-c", "brightnessctl -m | awk -F, '{print $4}' | tr -d '%'"]
-        stdout: StdioCollector { onStreamFinished: { let t = root.parseOut(this.text); if (t) { let v = parseInt(t); if (!isNaN(v)) root.briVal = v; } } }
+        running: true
+        command: ["sh", "-c", "cd /sys/class; z=$(grep -l x86_pkg_temp thermal/thermal_zone*/type 2>/dev/null | head -n1); "
+            + "[ -n \"$z\" ] && echo \"temp=${z%type}temp\"; for d in power_supply/BAT*; do [ -e \"$d/capacity\" ] && echo \"bat=$d\" && break; done; "
+            + "for d in backlight/*; do [ -e \"$d/brightness\" ] && echo \"light=$d\" && break; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = {};
+                for (const l of this.text.split("\n")) { const i = l.indexOf("="); if (i > 0) p[l.slice(0, i)] = "/sys/class/" + l.slice(i + 1); }
+                root.paths = p;
+            }
+        }
     }
 
-    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([cpuProc, tempProc, memProc]) }
-    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([batProc, batStateProc]) }
-    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([wifiRadioProc, btProc]) }
-    Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([briProc]) }
+    property var lastCpu: null
+    Meter {
+        id: cpu
+        path: "/proc/stat"
+        onRead: value => {
+            // cpu user nice system idle iowait ...: busy is what wasn't idle since last time.
+            const t = value.split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number);
+            const now = { idle: t[3], total: t.reduce((a, b) => a + b, 0) }, old = root.lastCpu;
+            if (old && now.total > old.total)
+                root.cpuStr = String(Math.round(100 * (1 - (now.idle - old.idle) / (now.total - old.total))));
+            root.lastCpu = now;
+        }
+    }
+    Meter {
+        id: mem
+        path: "/proc/meminfo"
+        onRead: value => {
+            const kb = key => Number((value.match(new RegExp("^" + key + ":\\s+(\\d+)", "m")) || [0, 0])[1]);
+            const total = kb("MemTotal");
+            if (total > 0) root.memStr = String(Math.round(100 * (total - kb("MemAvailable")) / total));
+        }
+    }
+    Meter { id: temp; path: root.paths.temp || ""; onRead: value => root.tempStr = String(Math.round(Number(value) / 1000)) }
+    Meter { id: bat; path: root.paths.bat ? root.paths.bat + "/capacity" : ""; onRead: value => root.batVal = parseInt(value) || 0 }
+    Meter { id: batStatus; path: root.paths.bat ? root.paths.bat + "/status" : ""; onRead: value => root.batState = value }
+    property int maxLight: 0
+    Meter { path: root.paths.light ? root.paths.light + "/max_brightness" : ""; onRead: value => { root.maxLight = parseInt(value) || 0; light.reload(); } }
+    Meter {
+        id: light
+        path: root.paths.light ? root.paths.light + "/brightness" : ""
+        onRead: value => { if (root.maxLight > 0) root.briVal = Math.round(100 * parseInt(value) / root.maxLight); }
+    }
 
-    // Volume updates on audio events instead of polling several times a second.
+    Timer {
+        interval: 3000; running: true; repeat: true
+        onTriggered: {
+            if (Settings.showCpu) cpu.reload();
+            if (Settings.showMemory) mem.reload();
+            if (Settings.showTemp && temp.path != "") temp.reload();
+        }
+    }
+    Timer { interval: 10000; running: !!root.paths.bat; repeat: true; onTriggered: { bat.reload(); batStatus.reload(); } }
+    // Only shown in quick settings and Settings > Screen.
+    Timer {
+        interval: 1000; repeat: true; triggeredOnStart: true
+        running: !!root.paths.light && (Popups.current === "quicksettings" || Popups.current === "settings")
+        onTriggered: light.reload()
+    }
+
+    // --- Volume: read again when the sound server says something changed ---
+    Process {
+        id: volProc
+        command: ["env", "LC_ALL=C", "sh", "-c", "pactl get-sink-volume @DEFAULT_SINK@; pactl get-sink-mute @DEFAULT_SINK@"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const vol = this.text.match(/(\d+)%/);
+                if (vol) root.volVal = parseInt(vol[1]);
+                if (/^Mute:/m.test(this.text)) root.isMuted = /^Mute: yes/m.test(this.text);
+            }
+        }
+    }
     Process {
         id: audioEvents
         command: ["env", "LC_ALL=C", "pactl", "subscribe"]
         running: true
         stdout: SplitParser { onRead: line => { if (line.includes("sink") || line.includes("server")) audioDebounce.restart() } }
+        onStarted: audioDebounce.restart()
+        onRunningChanged: if (!running) restartEvents.restart()
     }
-    Timer { id: audioDebounce; interval: 80; onTriggered: root.run([volProc, muteProc]) }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.run([volProc, muteProc, audioEvents]) }
+    Timer { id: restartEvents; interval: 3000; onTriggered: audioEvents.running = true }
+    Timer { id: audioDebounce; interval: 80; onTriggered: if (volProc.running) restart(); else volProc.running = true }
 }

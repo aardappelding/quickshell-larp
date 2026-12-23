@@ -35,6 +35,8 @@ Singleton {
     property alias lockClockStyle: data.lockClockStyle
     property alias lockClockPosition: data.lockClockPosition
     property alias lockLoginPosition: data.lockLoginPosition
+    property alias lockOnSleep: data.lockOnSleep
+    property alias lockIdleMinutes: data.lockIdleMinutes
     property alias launcherPins: data.launcherPins
     property alias dynamicIsland: data.dynamicIsland
     property alias launcherUsage: data.launcherUsage
@@ -90,6 +92,9 @@ Singleton {
             property string lockClockStyle: "large"
             property string lockClockPosition: "left"
             property string lockLoginPosition: "left"
+            // Lock before sleeping, and after this many minutes without input (0 = never).
+            property bool lockOnSleep: true
+            property int lockIdleMinutes: 10
             // App launcher: pinned app ids (in order) and how often each app was opened.
             property var launcherPins: []
             // Popups grow out of the bar item that opened them.
