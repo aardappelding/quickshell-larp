@@ -10,8 +10,14 @@ import qs.lockscreen
 // own Quickshell keeps up to date (scripts/greeter-sync.sh).
 //
 // Fingerprint: greetd's PAM stack tries the reader first. If you type a
-// password while it is waiting, the greeter restarts the login with a flag
-// that makes PAM skip the reader (see qs-skip-fprint.sh), then sends it.
+// password while it is waiting, the greeter creates a flag file that ends the
+// scan (see qs-skip-fprint.sh); PAM then asks for the password in the same login.
+//
+// greetd answers one request at a time, and not at all while PAM is scanning.
+// Quickshell's Greetd doesn't match answers to requests: after a cancel directly
+// followed by a new login, it takes the "success" of the cancel for a finished
+// login ("session is not ready"). So never cancel while an answer is pending, and
+// wait a moment between a cancel and the next login.
 ShellRoot {
     id: root
 
@@ -28,7 +34,9 @@ ShellRoot {
     property string fingerprintHint: ""
     property bool waitingForPassword: false
     property string queuedPassword: ""
-    property bool restarting: false
+    property bool pending: false       // greetd still has to answer (PAM is busy or scanning)
+    property bool restartWanted: false // restart as soon as it has
+    property bool authSeen: false      // PAM said something in this login attempt
     // The reader was used in this login attempt (so an empty Enter can restart it).
     property bool fingerprintSeen: false
 
@@ -71,14 +79,20 @@ ShellRoot {
         if (!Greetd.available) { message = "greetd is not running"; messageIsError = true; return; }
         if (user === "") { message = "No user configured in " + dataDir + "greeter.json"; messageIsError = true; return; }
         waitingForPassword = false;
+        restartWanted = false;
         fingerprintHint = "";
+        authSeen = false;
+        pending = true;
         Greetd.createSession(user);
     }
     function restartSession() {
-        restarting = true;
-        if (Greetd.state === GreetdState.Inactive) { restarting = false; startSession(); }
-        else Greetd.cancelSession(); // continues in onStateChanged
+        waitingForPassword = false;
+        if (pending) { restartWanted = true; endScan.running = true; return; } // continues in onAuthMessage
+        Greetd.cancelSession();
+        startLater.restart();
     }
+    // Gives greetd time to answer the cancel first.
+    Timer { id: startLater; interval: 500; onTriggered: root.startSession() }
 
     // Empty Enter: the reader timed out and PAM moved on to the password,
     // so start the login again, which begins with the fingerprint.
@@ -94,37 +108,39 @@ ShellRoot {
         if (waitingForPassword) {
             waitingForPassword = false;
             busy = true;
+            pending = true;
             Greetd.respond(pw);
             return;
         }
-        // Still waiting on the fingerprint reader: switch to password login.
+        // Still waiting on the fingerprint reader: end the scan. The password is
+        // sent when PAM asks for it.
         queuedPassword = pw;
         busy = true;
-        skipFingerprint.running = true;
+        endScan.running = true;
     }
 
+    // Ends a running scan, or makes PAM skip the next one (see qs-skip-fprint.sh).
     Process {
-        id: skipFingerprint
+        id: endScan
         command: ["touch", root.skipFlag]
-        onExited: root.restartSession()
     }
 
     Connections {
         target: Greetd
 
-        function onStateChanged() {
-            if (Greetd.state === GreetdState.Inactive && root.restarting) {
-                root.restarting = false;
-                root.startSession();
-            }
-        }
         function onAuthMessage(message, error, responseRequired, echoResponse) {
+            root.authSeen = true;
             if (responseRequired) {
+                root.pending = false;
                 root.fingerprintHint = "";
                 if (root.queuedPassword !== "") {
                     const pw = root.queuedPassword;
                     root.queuedPassword = "";
+                    root.restartWanted = false;
+                    root.pending = true;
                     Greetd.respond(pw);
+                } else if (root.restartWanted) {
+                    if (!sleep.sleeping) root.restartSession();
                 } else {
                     root.waitingForPassword = true;
                     root.busy = false;
@@ -144,12 +160,20 @@ ShellRoot {
         function onAuthFailure(message) {
             root.busy = false;
             root.queuedPassword = "";
-            root.message = message && !/authentication failure/i.test(message) ? message : "Wrong password";
+            root.message = message && !/authentication failure|AUTH_ERR/i.test(message) ? message : "Wrong password";
             root.messageIsError = true;
             root.surfaceClear();
-            root.restartSession();
+            root.pending = false;
+            startLater.restart(); // Quickshell cancels this login itself
         }
         function onReadyToLaunch() {
+            root.pending = false;
+            // PAM always says something first, so this was the answer to an older request.
+            if (!root.authSeen) {
+                if (root.queuedPassword !== "") endScan.running = true;
+                root.restartSession();
+                return;
+            }
             const s = root.sessions[root.sessionIndex];
             const exec = s ? s.exec : "sway";
             const env = ["XDG_SESSION_TYPE=wayland"];
@@ -159,8 +183,10 @@ ShellRoot {
         }
         function onError(error) {
             root.busy = false;
+            root.queuedPassword = "";
             root.message = error;
             root.messageIsError = true;
+            root.pending = false;
             root.restartSession();
         }
     }
@@ -168,16 +194,17 @@ ShellRoot {
     signal surfaceClear()
 
     // Suspend: a fingerprint scan left running while the computer sleeps
-    // jams the reader. Cancel the login just before sleeping (that ends the
-    // scan) and start it again after waking up, which begins a fresh scan.
+    // jams the reader. End it just before sleeping and start the login again
+    // after waking up, which begins a fresh scan.
     SleepWatch {
         id: sleep
         name: "Quickshell login screen"
         inhibit: !root.busy
         onAboutToSleep: {
             resumeRestart.stop();
+            startLater.stop();
             root.fingerprintHint = "";
-            if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession();
+            if (root.pending && !root.busy) endScan.running = true;
         }
         onWoke: if (!root.busy) resumeRestart.restart()
     }
